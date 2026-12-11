@@ -1,0 +1,27 @@
+\section{Additional results}
+
+\subsection{Values and joint key--value quantization}
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{Value and joint KV quantization}, Pythia final checkpoints, WikiText-2 perplexity. ``K center + smooth'' applies key centering and smoothing ($\alpha{=}1$); ``center + rotate'' applies key centering and Hadamard rotation.}
+  \label{tab:values}
+  \IfFileExists{tab_values.tex}{\input{tab_values}}{(pending)}
+\end{table}
+
+\subsection{The max/median outlier ratio over training}
+\label{app:ratio}
+\begin{table}[h]
+  \centering
+  \small
+  \caption{\textbf{Two outlier statistics over training}, Pythia-70M (mean over layers), next to the perplexity ratio of naive 4-bit per-token keys. The max/median channel ratio peaks early and then falls while quantization damage grows by an order of magnitude; the offset share $\rho_K$ grows monotonically with it.}
+  \input{tab_ratio}
+\end{table}
+
+\subsection{Implementation details}
+Fake quantization is asymmetric min--max round-to-nearest, $\hat x = \mathrm{round}((x-\min)/s)\,s+\min$ with $s=(\max-\min)/(2^b-1)$, computed in fp32.
+Statistics exclude the first token of each window (the attention sink); quantization does not, i.e.\ the sink token is quantized like every other token.
+Keeping it in full precision made no material difference for Pythia-70M (4-bit per-token keys: 465.5 vs 453.2 perplexity).
+Calibration statistics (mean and standard deviation per layer, head and channel) come from $16\times512$ tokens of WikiText-2 train.
+The Hadamard matrix is a Sylvester construction with a fixed random sign flip on its columns, orthonormalized.
+Smoothing scales are normalized to unit geometric mean per head, so that $\alpha$ changes relative, not absolute, channel scales.

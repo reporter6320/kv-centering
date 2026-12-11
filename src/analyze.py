@@ -1,0 +1,498 @@
+"""Make every figure and LaTeX table of the paper from results/*.jsonl."""
+import json
+import os
+from collections import defaultdict
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES, FIG, PAP = (os.path.join(ROOT, d) for d in ("results", "figures", "paper"))
+os.makedirs(FIG, exist_ok=True)
+
+# Categorical palette (validated: CVD-separated, fixed order). Text stays black.
+C1, C2, C3, C4 = "#257de0", "#f47230", "#00b894", "#f2a600"
+INK, INK2, GRID = "#1a1a1a", "#666666", "#e6e6e6"
+SIZES = ["70m", "160m", "410m", "1b", "1.4b"]
+PARAMS = {"70m": 70e6, "160m": 160e6, "410m": 410e6, "1b": 1.0e9, "1.4b": 1.4e9}
+
+plt.rcParams.update({
+    "font.family": "serif", "font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+    "xtick.color": INK2, "ytick.color": INK2, "axes.spines.top": False,
+    "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+    "lines.linewidth": 1.6, "lines.markersize": 4.5, "legend.frameon": False,
+    "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "pdf.fonttype": 42,
+})
+
+
+def load(name):
+    p = os.path.join(RES, name)
+    if not os.path.exists(p):
+        return []
+    with open(p) as f:
+        return [json.loads(line) for line in f]
+
+
+def size_of(model):
+    return model.split("-")[-1]
+
+
+def ppl_table(rows):
+    t = defaultdict(dict)
+    for r in rows:
+        t[(size_of(r["model"]), r["rev"])][r["cfg"]] = r["ppl"]
+    return t
+
+
+def layer_mean(layers, key):
+    v = [d[key] for d in layers.values()]
+    return sum(v) / len(v)
+
+
+def step_num(rev):
+    return int(rev.replace("step", "")) if rev.startswith("step") else 143000
+
+
+# --------------------------------------------------------------------------- #
+def fig_dynamics(B, Bs):
+    """Fig. 2: key offset energy and quantization sensitivity over training."""
+    if not B:
+        return
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.15))
+    cols = {"70m": C1, "160m": C2, "410m": C3}
+    marks = {"70m": "o", "160m": "s", "410m": "^"}
+    # (a) key mean-energy fraction
+    ax = axes[0]
+    for sz in cols:
+        pts = sorted((step_num(r["rev"]), layer_mean(r["layers"], "k_meanfrac"),
+                      layer_mean(r["layers"], "v_meanfrac"))
+                     for r in Bs if size_of(r["model"]) == sz)
+        if not pts:
+            continue
+        x = [max(p[0], 1) for p in pts]
+        ax.plot(x, [p[1] for p in pts], color=cols[sz], marker=marks[sz], label=f"{sz} keys")
+        ax.plot(x, [p[2] for p in pts], color=cols[sz], marker=marks[sz], ls=":", mfc="white",
+                label=f"{sz} values")
+    ax.set_xscale("log")
+    ax.set_xlabel("training step (step 0 plotted at 1)")
+    ax.set_ylabel("energy in per-channel mean")
+    ax.set_ylim(0, 1.02)
+    ax.set_title("(a) offset share of K/V energy", loc="left", fontsize=8)
+    ax.legend(fontsize=6, ncol=1, loc="center right")
+    # (b,c) ppl ratio for K-tok4 naive vs centred+smoothed vs per-channel
+    t = ppl_table(B)
+    for ax, sz in zip(axes[1:], ["160m", "410m"]):
+        steps = sorted({step_num(rev) for (s, rev) in t if s == sz and step_num(rev) >= 128})
+        if not steps:
+            continue
+        for cfg, col, mk, lab in (("K-tok4", C2, "o", "per-token"),
+                                  ("K-tok4+ctr+sm1", C1, "s", "per-token + ctr + smooth"),
+                                  ("K-ch4", C3, "^", "per-channel")):
+            ys = []
+            for st in steps:
+                row = t[(sz, f"step{st}")]
+                ys.append(row.get(cfg, float("nan")) / row["fp"])
+            ax.plot(steps, ys, color=col, marker=mk, label=lab)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.axhline(1, color=INK2, lw=0.8)
+        ax.set_xlabel("training step")
+        ax.set_ylabel("PPL / PPL$_{fp}$ (4-bit keys)")
+        ax.set_title(f"({'bc'[['160m', '410m'].index(sz)]}) Pythia-{sz}", loc="left", fontsize=8)
+    axes[1].legend(fontsize=6, loc="upper left")
+    fig.tight_layout(w_pad=1.2)
+    fig.savefig(os.path.join(FIG, "dynamics.pdf"))
+    fig.savefig(os.path.join(FIG, "dynamics.png"), dpi=200)
+    plt.close(fig)
+
+
+def fig_layers(As):
+    """Fig. 1: per-layer key/value offset share at the final checkpoint."""
+    if not As:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.0), sharey=True)
+    cols = [C1, C2, C3, C4, "#ee7fac"]
+    for i, sz in enumerate(SIZES):
+        r = next((r for r in As if size_of(r["model"]) == sz), None)
+        if r is None:
+            continue
+        L = len(r["layers"])
+        x = [(int(k) + 0.5) / L for k in r["layers"]]
+        for ax, kv in zip(axes, ("k", "v")):
+            ax.plot(x, [d[f"{kv}_meanfrac"] for d in r["layers"].values()], color=cols[i],
+                    marker="os^Dv"[i], label=f"Pythia-{sz}")
+    axes[0].set_title("(a) keys", loc="left", fontsize=8)
+    axes[1].set_title("(b) values", loc="left", fontsize=8)
+    axes[0].set_ylabel("energy in per-channel mean")
+    for ax in axes:
+        ax.set_xlabel("relative layer depth")
+        ax.set_ylim(0, 1.02)
+    axes[1].legend(fontsize=6, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "layers.pdf"))
+    fig.savefig(os.path.join(FIG, "layers.png"), dpi=200)
+    plt.close(fig)
+
+
+def fig_roofline():
+    p = os.path.join(RES, "roofline.json")
+    if not os.path.exists(p):
+        return
+    R = json.load(open(p))
+    ctx = R["ctx"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.1))
+    sel = [("fp16", 16, INK2, "o", "fp16 KV"), ("per-token", 4, C1, "s", "4-bit per-token"),
+           ("per-channel", 4, C3, "^", "4-bit per-channel (R=128)"),
+           ("per-token", 2, C2, "D", "2-bit per-token")]
+    for sch, b, col, mk, lab in sel:
+        r = next(r for r in R["rows"] if r["model"] == "Pythia-6.9B" and r["hw"] == "H100 SXM"
+                 and r["scheme"] == sch and r["bits"] == b and r.get("B") == 16)
+        xs = [c for c, f in zip(ctx, r["fits"]) if f]
+        ys = [v for v, f in zip(r["tok_s"], r["fits"]) if f]
+        axes[0].plot(xs, ys, color=col, marker=mk, label=lab)
+        m = next(r for r in R["rows"] if r["model"] == "Pythia-6.9B" and r["hw"] == "H100 SXM"
+                 and r["scheme"] == sch and r["bits"] == b and "max_batch" in r)
+        pts = [(c, v) for c, v in zip(ctx, m["max_batch"]) if v >= 1]
+        axes[1].plot([p[0] for p in pts], [p[1] for p in pts], color=col, marker=mk, label=lab)
+    for ax in axes:
+        ax.set_xscale("log", base=2)
+        ax.set_xlabel("context length (tokens)")
+    axes[0].set_ylabel("decode tokens/s (batch 16)")
+    axes[0].set_title("(a) modelled throughput, 6.9B on H100", loc="left", fontsize=8)
+    axes[1].set_yscale("log", base=2)
+    axes[1].set_ylabel("max batch in 80 GB")
+    axes[1].set_title("(b) KV capacity", loc="left", fontsize=8)
+    axes[1].legend(fontsize=6, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "roofline.pdf"))
+    fig.savefig(os.path.join(FIG, "roofline.png"), dpi=200)
+    plt.close(fig)
+
+
+def fig_dose(A, As, B, Bs, Cp, Cs):
+    """Fig. 3: naive per-token damage vs key offset share, every model/checkpoint."""
+    pts = []  # (rho, naive ratio, fixed ratio, family)
+    for P, S, fam in ((B, Bs, "Pythia (training)"), (A, As, "Pythia (final)"),
+                      (Cp, Cs, "SmolLM2 / Qwen2.5")):
+        t = defaultdict(dict)
+        for r in P:
+            t[(r["model"], r["rev"])][r["cfg"]] = r["ppl"]
+        for r in S:
+            row = t.get((r["model"], r["rev"]))
+            if not row or "fp" not in row or "K-tok4" not in row:
+                continue
+            if r["rev"].startswith("step") and step_num(r["rev"]) < 512:
+                continue  # untrained models: perplexity is not meaningful
+            rho = layer_mean(r["layers"], "k_meanfrac")
+            pts.append((rho, row["K-tok4"] / row["fp"],
+                        row.get("K-tok4+ctr+sm1", float("nan")) / row["fp"], fam,
+                        r["model"].split("/")[-1]))
+    if not pts:
+        return
+    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    style = {"Pythia (training)": (C1, "o"), "Pythia (final)": (C2, "s"),
+             "SmolLM2 / Qwen2.5": (C3, "D")}
+    for fam, (col, mk) in style.items():
+        q = [p for p in pts if p[3] == fam]
+        if not q:
+            continue
+        ax.scatter([p[0] for p in q], [p[1] for p in q], color=col, marker=mk, s=18,
+                   edgecolor="white", linewidth=0.6, zorder=3, label=f"{fam}: per-token")
+        ax.scatter([p[0] for p in q], [p[2] for p in q], facecolor="white", edgecolor=col,
+                   marker=mk, s=16, linewidth=1.0, zorder=3, label=f"{fam}: + ctr + smooth")
+    ax.set_yscale("log")
+    ax.axhline(1, color=INK2, lw=0.8)
+    ax.set_xlabel(r"key offset share $\rho_K$ (mean over layers)")
+    ax.set_ylabel("PPL / PPL$_{fp}$, 4-bit keys")
+    ax.legend(fontsize=5.5, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "dose.pdf"))
+    fig.savefig(os.path.join(FIG, "dose.png"), dpi=200)
+    plt.close(fig)
+    return pts
+
+
+def fig_bits():
+    rows = load("bits.jsonl")
+    if not rows:
+        return
+    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fams = [("pythia", C1, "o", "Pythia"), ("SmolLM2", C3, "D", "SmolLM2"), ("Qwen", C2, "s", "Qwen2.5")]
+    for key, col, mk, lab in fams:
+        q = [r for r in rows if key in r["model"]]
+        if q:
+            ax.scatter([r["pred_bits"] for r in q], [r["meas_bits_4"] for r in q], color=col,
+                       marker=mk, s=14, edgecolor="white", linewidth=0.5, zorder=3, label=lab)
+    hi = max(max(r["pred_bits"] for r in rows), max(r["meas_bits_4"] for r in rows)) * 1.05
+    ax.plot([0, hi], [0, hi], color=INK2, lw=0.8, ls="--")
+    ax.text(hi * 0.62, hi * 0.70, "$y=x$", color=INK2, fontsize=7)
+    ax.set_xlabel(r"predicted $\frac{1}{2}\log_2\frac{1}{1-\rho_K}$ (bits)")
+    ax.set_ylabel("measured bits recovered (4-bit)")
+    ax.legend(fontsize=6, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "bits.pdf"))
+    fig.savefig(os.path.join(FIG, "bits.png"), dpi=200)
+    plt.close(fig)
+    import math
+    xs = [r["pred_bits"] for r in rows]
+    ys = [r["meas_bits_4"] for r in rows]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    print(f"bits: n={len(rows)} pearson={sxy / math.sqrt(sxx * syy):.3f} "
+          f"slope(through 0)={sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs):.3f}")
+
+
+def table_general(Cp, Cs):
+    if not Cp:
+        return
+    t = defaultdict(dict)
+    for r in Cp:
+        t[r["model"].split("/")[-1]][r["cfg"]] = r["ppl"]
+    rho = {r["model"].split("/")[-1]: layer_mean(r["layers"], "k_meanfrac") for r in Cs}
+    models = [m.split("/")[-1] for m in ("HuggingFaceTB/SmolLM2-135M", "HuggingFaceTB/SmolLM2-360M",
+                                         "Qwen/Qwen2.5-0.5B") if m.split("/")[-1] in t]
+    rows = [("$\\rho_K$", None), ("fp16", "fp")]
+    for b in (4, 3, 2):
+        rows += [(f"\\midrule per-token {b}b", f"K-tok{b}"), ("\\quad + centering", f"K-tok{b}+ctr"),
+                 ("\\quad + center + smooth", f"K-tok{b}+ctr+sm1"), (f"per-channel {b}b", f"K-ch{b}")]
+    out = []
+    for lab, cfg in rows:
+        if cfg is None:
+            cells = [f"{rho.get(m, float('nan')):.2f}" for m in models]
+        else:
+            cells = [fmt(t[m].get(cfg)) for m in models]
+        pre = "\\midrule\n" if lab.startswith("\\midrule") else ""
+        out.append(pre + lab.replace("\\midrule ", "") + " & " + " & ".join(cells) + r" \\")
+    tex = ("\\begin{tabular}{l" + "r" * len(models) + "}\n\\toprule\n & "
+           + " & ".join(models) + " \\\\\n\\midrule\n" + "\n".join(out)
+           + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_general.tex"), "w").write(tex)
+
+
+# --------------------------------------------------------------------------- #
+def fmt(v, base=None, best=False):
+    if v is None:
+        return "--"
+    s = f"{v:.1f}" if v < 1000 else (f"{v/1000:.1f}k")
+    return f"\\textbf{{{s}}}" if best else s
+
+
+def table_keys(A):
+    t = ppl_table(A)
+    sizes = [s for s in SIZES if (s, "main") in t]
+    rows = [
+        ("fp16", "fp"),
+        (r"\midrule per-token", "K-tok{b}"),
+        ("\\quad + smoothing", "K-tok{b}+sm1"),
+        ("\\quad + rotation", "K-tok{b}+rot"),
+        ("\\quad + centering", "K-tok{b}+ctr"),
+        ("\\quad + center + rotate", "K-tok{b}+ctr+rot"),
+        ("\\quad + center + smooth ($\\alpha{=}0.5$)", "K-tok{b}+ctr+sm0.5"),
+        ("\\quad + center + smooth ($\\alpha{=}1$)", "K-tok{b}+ctr+sm1"),
+        ("\\quad + center + smooth ($\\alpha{=}0.5$) + rotate", "K-tok{b}+ctr+sm0.5+rot"),
+        ("per-channel (KIVI-style)", "K-ch{b}"),
+    ]
+    out = []
+    for b in (4, 3, 2):
+        out.append(f"\\midrule\\multicolumn{{{len(sizes)+1}}}{{l}}{{\\textit{{{b}-bit keys, fp16 values}}}}\\\\")
+        cand = {}
+        for lab, pat in rows[1:]:
+            cfg = pat.format(b=b)
+            cand[cfg] = [t[(s, "main")].get(cfg) for s in sizes]
+        bestpt = [min((v[i] for c, v in cand.items() if c.startswith("K-tok") and v[i]), default=None)
+                  for i in range(len(sizes))]
+        for lab, pat in rows[1:]:
+            cfg = pat.format(b=b)
+            if b == 3 and cfg == "K-tok3+sm1" and cfg not in t[(sizes[0], "main")]:
+                continue
+            vals = cand[cfg]
+            if all(v is None for v in vals):
+                continue
+            cells = [fmt(v, best=(v is not None and v == bestpt[i])) for i, v in enumerate(vals)]
+            out.append(lab.replace(r"\midrule ", "") + " & " + " & ".join(cells) + r" \\")
+    head = " & ".join(f"{s.upper().replace('M', 'M')}" for s in sizes)
+    fp = " & ".join(fmt(t[(s, "main")].get("fp")) for s in sizes)
+    body = "\n".join(out)
+    tex = (
+        "\\begin{tabular}{l" + "r" * len(sizes) + "}\n\\toprule\n"
+        f"Pythia & {head} \\\\\n\\midrule\nfp16 KV cache & {fp} \\\\\n{body}\n\\bottomrule\n\\end{{tabular}}\n"
+    )
+    open(os.path.join(PAP, "tab_keys.tex"), "w").write(tex)
+    return t, sizes
+
+
+def table_values_joint(A):
+    t = ppl_table(A)
+    sizes = [s for s in SIZES if (s, "main") in t]
+    rows = [
+        ("V per-token 4b", "V-tok4"), ("\\quad + V centering", "V-tok4+vctr"),
+        ("V per-token 3b", "V-tok3"), ("\\quad + V centering", "V-tok3+vctr"),
+        ("V per-token 2b", "V-tok2"), ("\\quad + V centering", "V-tok2+vctr"),
+        ("V per-channel 4b", "V-ch4"), ("V per-channel 2b", "V-ch2"),
+        ("\\midrule K/V per-token 4b", "K-tok4+V-tok4"),
+        ("\\quad + K center + smooth", "K-tok4+V-tok4+ctr+sm1"),
+        ("K/V per-token 3b + K center + smooth", "K-tok3+V-tok3+ctr+sm1"),
+        ("K per-channel 4b / V per-token 4b", "K-ch4+V-tok4"),
+        ("K per-channel 2b / V per-token 2b (KIVI)", "K-ch2+V-tok2"),
+    ]
+    out = []
+    for lab, cfg in rows:
+        vals = [t[(s, "main")].get(cfg) for s in sizes]
+        pre = "\\midrule\n" if lab.startswith("\\midrule") else ""
+        out.append(pre + lab.replace("\\midrule ", "") + " & " + " & ".join(fmt(v) for v in vals) + r" \\")
+    head = " & ".join(s.upper() for s in sizes)
+    fp = " & ".join(fmt(t[(s, "main")].get("fp")) for s in sizes)
+    tex = ("\\begin{tabular}{l" + "r" * len(sizes) + "}\n\\toprule\n"
+           f"Pythia & {head} \\\\\n\\midrule\nfp16 KV cache & {fp} \\\\\n\\midrule\n"
+           + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_values.tex"), "w").write(tex)
+
+
+def table_ratio(B, Bs):
+    t = ppl_table(B)
+    rows = []
+    for r in sorted((r for r in Bs if size_of(r["model"]) == "70m"), key=lambda r: step_num(r["rev"])):
+        st = step_num(r["rev"])
+        if st < 512:
+            continue
+        row = t[("70m", r["rev"])]
+        rows.append(f"{st:,} & {layer_mean(r['layers'], 'k_ratio'):.1f} & "
+                    f"{layer_mean(r['layers'], 'k_meanfrac'):.2f} & "
+                    f"{row['K-tok4'] / row['fp']:.2f} \\\\")
+    tex = ("\\begin{tabular}{rrrr}\n\\toprule\nstep & max/median & $\\rho_K$ & "
+           "PPL ratio (4-bit per-token) \\\\\n\\midrule\n" + "\n".join(rows)
+           + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_ratio.tex"), "w").write(tex)
+
+
+def summary(A, As, B, Bs):
+    """Numbers quoted in the text, written to results/summary.json."""
+    s = {}
+    t = ppl_table(A)
+    for (sz, rev), row in t.items():
+        s[f"A/{sz}"] = {k: round(v, 3) for k, v in row.items()}
+    for r in As:
+        L = r["layers"]
+        s[f"Astats/{size_of(r['model'])}"] = {
+            k: round(layer_mean(L, k), 4)
+            for k in ("k_meanfrac", "v_meanfrac", "k_ratio", "v_ratio", "k_kurt", "v_kurt",
+                      "k_rotshare", "k_err_tok4", "k_err_ch4", "v_err_tok4")
+        }
+        s[f"Astats/{size_of(r['model'])}"]["k_meanfrac_min_layer"] = round(
+            min(d["k_meanfrac"] for d in L.values()), 4)
+    for r in Bs:
+        s[f"Bstats/{size_of(r['model'])}/{r['rev']}"] = {
+            k: round(layer_mean(r["layers"], k), 4) for k in ("k_meanfrac", "v_meanfrac", "k_ratio")}
+    tb = ppl_table(B)
+    for (sz, rev), row in tb.items():
+        s[f"B/{sz}/{rev}"] = {k: round(v, 3) for k, v in row.items()}
+    json.dump(s, open(os.path.join(RES, "summary.json"), "w"), indent=1, sort_keys=True)
+    return s
+
+
+def rng(vals, f="{:.2f}"):
+    if not vals:
+        return "?"
+    lo, hi = f.format(min(vals)), f.format(max(vals))
+    return lo if lo == hi else f"{lo}--{hi}"
+
+
+def macros(A, As, B, Bs, Cp, Cs):
+    """Every number quoted in the prose, computed from the result files."""
+    import math
+    M = {}
+    t = ppl_table(A)
+    sizes = [s for s in SIZES if (s, "main") in t]
+    rk = [layer_mean(r["layers"], "k_meanfrac") for r in As]
+    rv = [layer_mean(r["layers"], "v_meanfrac") for r in As]
+    M["KEYRHO"] = f"{min(rk):.2f}--{max(rk):.2f}" if rk else "?"
+    M["VALRHO"] = f"{min(rv):.2f}--{max(rv):.2f}" if rv else "?"
+    nf = [t[(s, "main")]["K-tok4"] / t[(s, "main")]["fp"] for s in sizes if "K-tok4" in t[(s, "main")]]
+    M["NAIVEFOUR"] = f"a factor of {min(nf):.1f}--{max(nf):.1f}" if nf else "?"
+    # share of the log-perplexity gap closed by centering alone
+    g = []
+    for s in sizes:
+        r = t[(s, "main")]
+        if "K-tok4+ctr" in r and "K-tok4" in r:
+            g.append(1 - math.log(r["K-tok4+ctr"] / r["fp"]) / math.log(r["K-tok4"] / r["fp"]))
+    M["CTRGAIN"] = f"{100 * min(g):.0f}--{100 * max(g):.0f}\\% (in log perplexity)" if g else "?"
+    c = []
+    for s in sizes:
+        r = t[(s, "main")]
+        cand = [v for k, v in r.items() if k.startswith("K-tok4+ctr") and "V-" not in k]
+        if cand and "K-ch4" in r:
+            c.append(min(cand) / r["K-ch4"] - 1)
+    M["CLOSEFOUR"] = f"{100 * min(c):.0f}--{100 * max(c):.0f}\\% perplexity" if c else "?"
+    early = [r for r in Bs if step_num(r["rev"]) == 0]
+    late = [r for r in Bs if step_num(r["rev"]) == 143000]
+    M["RHOINIT"] = rng([layer_mean(r["layers"], "k_meanfrac") for r in early])
+    M["RHOEND"] = rng([layer_mean(r["layers"], "k_meanfrac") for r in late])
+    d = json.load(open(os.path.join(RES, "dose.json"))) if os.path.exists(os.path.join(RES, "dose.json")) else {}
+    M["DOSESP"] = f"{d.get('spearman', float('nan')):.2f}"
+    rows = load("bits.jsonl")
+    if rows:
+        xs = [r["pred_bits"] for r in rows]
+        ys = [r["meas_bits_4"] for r in rows]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+        r_ = sxy / math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
+        M["BITSR"] = f"{r_:.2f}"
+        M["BITSN"] = str(len(rows))
+        M["BITSSLOPE"] = f"{sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs):.2f}"
+    R = json.load(open(os.path.join(RES, "roofline.json")))
+    fp = next(r for r in R["rows"] if r["model"] == "Pythia-6.9B" and r["hw"] == "H100 SXM"
+              and r["scheme"] == "fp16" and r.get("B") == 16)
+    i4, i32 = R["ctx"].index(4096), R["ctx"].index(32768)
+    M["ROOFSHARE"] = (f"for the 6.9B model at batch 16 on an H100 it is {100 * fp['kv_share'][i4]:.0f}\\% "
+                      f"of the bytes at 4k tokens and {100 * fp['kv_share'][i32]:.0f}\\% at 32k")
+    M.setdefault("GENERALTEXT", "")
+    M.setdefault("JOINTTEXT", "")
+    M["CODEURL"] = "https://codeberg.org/Nanometer3281/kv-centering"
+    with open(os.path.join(PAP, "macros.tex"), "w") as f:
+        for k, v in M.items():
+            f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
+    return M
+
+
+if __name__ == "__main__":
+    A, As, B, Bs, Cp, Cs = (load(f) for f in ("A_ppl.jsonl", "A_stats.jsonl", "B_ppl.jsonl",
+                                              "B_stats.jsonl", "C_ppl.jsonl", "C_stats.jsonl"))
+    fig_dynamics(B, Bs)
+    pts = fig_dose(A, As, B, Bs, Cp, Cs)
+    table_general(Cp, Cs)
+    fig_bits()
+    if pts:
+        import math
+        xs = [p[0] for p in pts]
+        ys = [math.log(p[1]) for p in pts]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+        r = cov / math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
+        def ranks(v):
+            o = sorted(range(len(v)), key=lambda i: v[i])
+            rk = [0] * len(v)
+            for j, i in enumerate(o):
+                rk[i] = j
+            return rk
+        rx, ry = ranks(xs), ranks(ys)
+        n = len(xs)
+        sp = 1 - 6 * sum((a - b) ** 2 for a, b in zip(rx, ry)) / (n * (n * n - 1))
+        print(f"dose: n={len(pts)} pearson(rho, log ratio)={r:.3f} spearman={sp:.3f}")
+        json.dump({"n": len(pts), "pearson": r, "spearman": sp, "pts": pts},
+                  open(os.path.join(RES, "dose.json"), "w"), indent=1)
+    fig_layers(As)
+    fig_roofline()
+    if A:
+        table_keys(A)
+        table_values_joint(A)
+    if B:
+        table_ratio(B, Bs)
+    summary(A, As, B, Bs)
+    if A:
+        for k, v in macros(A, As, B, Bs, Cp, Cs).items():
+            print(f"  {k} = {v}")
+    print("ok", len(A), len(As), len(B), len(Bs))

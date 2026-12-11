@@ -1,0 +1,22 @@
+\begin{tabular}{lrrrr}
+\toprule
+Pythia & 70M & 160M & 410M & 1B \\
+\midrule
+fp16 KV cache & 66.8 & 39.0 & 22.6 & 18.2 \\
+\midrule
+V per-token 4b & 67.6 & 39.2 & 22.7 & -- \\
+\quad + V centering & 67.6 & 39.5 & 22.8 & -- \\
+V per-token 3b & 70.2 & 40.2 & 23.0 & -- \\
+\quad + V centering & 69.4 & 40.5 & 23.6 & -- \\
+V per-token 2b & 85.7 & 46.9 & 25.4 & -- \\
+\quad + V centering & 87.7 & 48.6 & 30.2 & -- \\
+V per-channel 4b & 67.3 & 39.6 & 23.0 & -- \\
+V per-channel 2b & 92.6 & 62.6 & 46.3 & -- \\
+\midrule
+K/V per-token 4b & 461.4 & 557.2 & 113.1 & -- \\
+\quad + K center + smooth & 77.4 & 49.9 & 30.2 & -- \\
+K/V per-token 3b + K center + smooth & 124.2 & 103.6 & 62.1 & -- \\
+K per-channel 4b / V per-token 4b & 71.5 & 45.6 & 26.2 & -- \\
+K per-channel 2b / V per-token 2b (KIVI) & 235.9 & 393.3 & 109.5 & -- \\
+\bottomrule
+\end{tabular}

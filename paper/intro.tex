@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:intro}
+
+At long context, decoding a transformer is limited by memory traffic, and most of that traffic is the key--value (KV) cache~\cite{pope2023inference}.
+For a 6.9B-parameter model at 32k tokens and batch 16, our roofline model (\S\ref{sec:roofline}) puts 95\% of the bytes read per decode step in the cache.
+Quantizing the cache to 4 or 2 bits is therefore one of the most direct levers on serving cost, and has become standard practice~\cite{liu2024kivi,hooper2024kvquant,lin2024qserve}.
+
+The simplest cache format is \emph{per-token}: each token's key and value are quantized, with one scale per small group of channels, at the moment the token is written.
+It needs no buffering, composes with paged memory management~\cite{kwon2023vllm}, and lets tokens be evicted or shared independently.
+For keys, however, per-token quantization is known to work poorly, and the leading methods quantize keys \emph{per channel} instead, across blocks of tokens, keeping the most recent tokens in full precision until a block fills~\cite{liu2024kivi,hooper2024kvquant}.
+The usual explanation is that keys contain ``outlier channels'' with large magnitude, which dominate the range of every per-token group.
+
+This paper takes a closer look at what those outlier channels are, and when they appear.
+Our main observation is that, in trained models, \textbf{most of the energy of the key cache is a single constant vector} per layer and head: the per-channel mean of the keys over tokens.
+In Pythia models~\cite{biderman2023pythia} this offset carries 85--100\% of key energy in almost every layer.
+A constant added to every key changes nothing about attention, because the softmax is invariant to adding the same number $q^\top c$ to every logit (Eq.~\ref{eq:shift}).
+The outliers that break per-token quantization are thus not information that has to be preserved, but a nuisance that can be removed for free.
+
+\paragraph{Contributions.}
+\begin{itemize}\itemsep1pt
+  \item \textbf{Diagnosis.} We introduce the \emph{offset share} $\rho_K$, the fraction of key energy in the per-channel mean, and show that it, unlike the usual max/median outlier ratio, predicts when per-token key quantization fails, across five Pythia sizes, eleven training checkpoints each for three sizes, and two other model families (Fig.~\ref{fig:dose}).
+  \item \textbf{Training dynamics.} Using Pythia's public checkpoints, we show that the offset grows steadily during training, from $\rho_K\approx0.2$ at initialization to $>0.95$, and that the per-token failure is a \emph{late-training} phenomenon: 4-bit per-token keys cost under 5\% perplexity up to step 2k and up to $17\times$ by step 66k (Fig.~\ref{fig:dynamics}).
+  \item \textbf{A free fix, and its limit.} Subtracting a calibrated per-head key mean before caching is exact and adds no per-token storage. Alone it recovers most of the loss; combined with exact query--key rescaling it brings 4-bit per-token keys close to per-channel quality. Rescaling \emph{without} centering, as in SmoothAttention~\cite{lin2024qserve}, makes things worse on these models. A one-line model predicts the precision recovered by centering, $\tfrac12\log_2\frac{1}{1-\rho_K}$ bits, and matches per-layer measurements (Fig.~\ref{fig:bits}).
+  \item \textbf{Cost model.} A roofline analysis~\cite{williams2009roofline} on A100/H100 datasheet numbers quantifies the stakes: the cache dominates traffic beyond a few thousand tokens, and 4-bit caches roughly triple decode throughput and capacity at 32k context.
+\end{itemize}
+All experiments run on a laptop-class CPU; code and data are released.
+
+\section{Related work}
+\label{sec:related}
+\textbf{KV-cache quantization.}
+KIVI~\cite{liu2024kivi} quantizes keys per channel and values per token, with a full-precision residual window; KVQuant~\cite{hooper2024kvquant} quantizes keys per channel before RoPE, with non-uniform levels and dense-and-sparse outlier handling; QServe~\cite{lin2024qserve} uses SmoothAttention, a per-channel key--query rescaling, to make 4-bit per-token keys viable; QuaRot~\cite{ashkboos2024quarot} rotates activations, including keys, to spread outliers.
+Our centering is complementary to these and, unlike rotation, needs no change to the attention kernel.
+We focus on the \emph{mean} of the key distribution rather than its spread, and on how it develops during training.
+
+\textbf{Outliers in transformers.}
+Outlier features have been documented in BERT~\cite{kovaleva2021bertbusters,puccetti2022outlier} and in large decoders~\cite{dettmers2022llmint8}, and linked to attention heads learning to ``do nothing''~\cite{bondarenko2023quantizable}, to attention sinks~\cite{xiao2024streamingllm} and to massive activations~\cite{sun2024massive}.
+Namazifar et al.~\cite{namazifar2023bias} observe that the key bias is redundant under the softmax.
+We connect these threads: in Pythia the redundant key offset is learned, grows during training, and is what per-token quantization is sensitive to.

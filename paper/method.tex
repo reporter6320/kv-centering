@@ -1,0 +1,42 @@
+\section{Background and setup}
+\label{sec:setup}
+
+\paragraph{KV-cache quantization.}
+During autoregressive decoding every layer $\ell$ caches, per head $h$ and token $t$, a key $k_t\in\mathbb{R}^{d}$ (after the rotary embedding) and a value $v_t\in\mathbb{R}^{d}$.
+A new query $q$ produces $o=\sum_t a_t v_t$ with $a=\mathrm{softmax}(q^\top k_{1:T}/\sqrt{d})$.
+We study asymmetric round-to-nearest $b$-bit quantization with a scale and a zero point per group of $G{=}64$ elements, the format used by most KV-cache kernels.
+\emph{Per-token} quantization groups the $d$ channels of one token; it can be applied the moment a token is written and needs no buffering.
+\emph{Per-channel} quantization groups one channel across $G$ consecutive tokens; following KIVI~\cite{liu2024kivi}, trailing tokens that do not fill a group are kept in full precision.
+We simulate a quantized cache by fake-quantizing $K$ and $V$ exactly where the cache is written (after RoPE) and running standard attention on the result, so every query sees a fully quantized history.
+
+\paragraph{Two exact invariances of attention.}
+\emph{Key shift.} For any fixed vector $c$,
+\begin{equation}
+  \mathrm{softmax}_t\!\big(q^\top (k_t - c)\big) = \mathrm{softmax}_t\!\big(q^\top k_t - q^\top c\big) = \mathrm{softmax}_t\!\big(q^\top k_t\big),
+  \label{eq:shift}
+\end{equation}
+because $q^\top c$ is the same for every cached token.
+Subtracting $c$ before writing the cache is therefore exact, and nothing has to be added back.
+\emph{Key--query rescaling.} For a diagonal $S=\mathrm{diag}(s)$ with $s>0$, $q^\top k = (Sq)^\top(S^{-1}k)$.
+Dividing cached key channels by $s$ and multiplying the (uncached, single) query by $s$ is exact; this is the SmoothAttention transform of QServe~\cite{lin2024qserve}, in the spirit of SmoothQuant~\cite{xiao2023smoothquant}.
+For values the analogous shift is exact only if it is undone: since $\sum_t a_t = 1$, $\sum_t a_t(v_t-c)+c = o$, and the $+c$ can be folded into the bias of the output projection.
+
+\paragraph{Calibrated centering and smoothing.}
+For every layer and head we estimate, on 8{,}192 tokens of WikiText-2 \emph{train} text, the per-channel mean $\mu$ and standard deviation $\sigma$ of the post-RoPE keys (excluding the first token, which carries the attention-sink activations~\cite{xiao2024streamingllm,sun2024massive}).
+\textbf{Centering} caches $k_t-\mu$; \textbf{smoothing} additionally caches $(k_t-\mu)/s$ with $s=\sigma^\alpha$ normalized to unit geometric mean per head, and scales $q$ by $s$.
+Both are fixed per model, add no per-token metadata, and leave the full-precision model bit-for-bit unchanged up to floating-point rounding (we verify identical fp perplexity).
+
+\paragraph{Diagnostic: offset energy.}
+For a layer, let $\mu_{h}$ be the per-channel mean of the cached keys of head $h$ over all evaluation tokens.
+We report the \emph{offset share}
+\begin{equation}
+  \rho_K = \frac{\sum_h \lVert \mu_h\rVert^2}{\sum_h \mathbb{E}_t\lVert k_{h,t}\rVert^2}\in[0,1],
+\end{equation}
+the fraction of key energy that is a constant vector, and the same quantity $\rho_V$ for values.
+By \eqref{eq:shift}, the part of $K$ measured by $\rho_K$ carries no information for attention, yet it is exactly what sets the range of a per-token quantizer.
+
+\paragraph{Models and data.}
+We use the Pythia suite~\cite{biderman2023pythia} (GPT-NeoX architecture, rotary embedding on 25\% of each head's channels, biases on the QKV projection), at five sizes (70M--1.4B) for the final checkpoints and at eleven checkpoints from initialization to step 143k for 70M, 160M and 410M.
+Perplexity is measured on the first $32\times512$ tokens of WikiText-2 test~\cite{merity2017wikitext}, in non-overlapping 512-token windows, in fp32 on CPU.
+Calibration data is disjoint from evaluation data.
+All code runs on a 4-core CPU; the full study takes about six CPU-hours.

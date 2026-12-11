@@ -1,0 +1,35 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Where does the offset come from?}
+A key is $k = W_K\,\mathrm{LN}(x) + b_K$, rotated by RoPE.
+Its token-independent part has two sources: the bias $b_K$, and $W_K$ applied to the mean direction of the normalized residual stream, which is known to be large in trained transformers~\cite{sun2024massive,kovaleva2021bertbusters}.
+SmolLM2 has no key bias and still has $\rho_K\approx0.6$, so the residual-stream mean is at least part of the story.
+For the 75\% of Pythia channels without rotary embedding, the offset stays constant after RoPE.
+Rotary channels with low frequencies rotate so slowly that over a few thousand tokens they behave almost like constants too, which is why a single post-RoPE mean works well in practice.
+A pre-RoPE treatment in the style of KVQuant~\cite{hooper2024kvquant} could handle the high-frequency rotary channels exactly.
+Why training pushes $\rho_K$ toward 1 is an open question.
+One hypothesis, consistent with \cite{bondarenko2023quantizable}, is that a large shared key component gives heads a cheap way to produce a query-dependent but token-independent logit offset, which interacts with the attention sink~\cite{xiao2024streamingllm}.
+
+\paragraph{Practical recommendations.}
+(1) Before choosing a KV format, measure $\rho_K$: it takes one forward pass and Eq.~\ref{eq:bits} tells you how many bits a per-token key quantizer is losing.
+(2) Always center keys before per-token quantization, smoothing or rotation; it is exact, free and can be folded into the key bias for non-rotary channels.
+(3) Test quantization recipes on fully trained checkpoints; the failure grows with training.
+
+\paragraph{Limitations.}
+This is a small-scale study.
+The largest model is 1.4B parameters, evaluation is perplexity on WikiText-2 with 512-token windows, and we do not evaluate long-context or downstream tasks.
+Quantization is simulated (fake-quantized in fp32), so we report no measured kernel speedups; the throughput numbers come from an analytical model with datasheet constants and should be read as upper bounds.
+Calibration uses a single domain (WikiText-2 train); we have not tested how stable the calibrated mean is under domain shift, although the mean is a much simpler statistic to estimate than the scales used by smoothing.
+Finally, our training-dynamics evidence comes from one training run per model size, all from one model family; whether $\rho_K$ grows the same way under other optimizers, data or architectures is open.
+
+\section{Conclusion}
+In trained Pythia models, most of the key cache is a constant offset that attention ignores but per-token quantizers do not.
+How large that offset is, measured by the offset share $\rho_K$, predicts when per-token key quantization fails, how many bits are lost ($\tfrac12\log_2\frac{1}{1-\rho_K}$), and how the failure grows during training.
+Removing it is exact and free, and it is the step that makes smoothing and rotation useful rather than harmful.
+The resulting per-token cache gets close to per-channel quality at 4 bits while keeping the simplest possible format.
+At 2 bits per-channel quantization remains better, which marks the next problem: unequal, token-varying channel variance.
+
+\paragraph{Reproducibility.}
+All code, raw results and scripts to regenerate every figure and table are at \url{\CODEURL}.
+The full study runs in about six hours on a 4-core CPU with 16\,GB of memory.

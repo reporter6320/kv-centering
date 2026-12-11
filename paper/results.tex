@@ -1,0 +1,142 @@
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/teaser.pdf}
+  \caption{\textbf{The key cache is mostly a constant.} One head of Pythia-410M, layer 12, first 256 tokens of WikiText-2. (a) Post-RoPE cached keys: vertical stripes are channels whose value hardly changes from token to token. (b) The same keys after subtracting the per-channel mean $\mu$, which attention ignores (Eq.~\ref{eq:shift}). (c) For one token, the range a per-token 4-bit quantizer must cover, and the resulting step size: centering shrinks the step by about $10\times$.}
+  \label{fig:teaser}
+\end{figure}
+
+\subsection{Most key energy is a constant offset}
+\label{sec:offset}
+Figure~\ref{fig:teaser} shows the phenomenon in one head, and Figure~\ref{fig:layers} quantifies it.
+At the final checkpoint, the key offset share $\rho_K$ is \KEYRHO{} averaged over layers, across all five Pythia sizes, and above 0.8 in all but the first layers.
+Values behave completely differently: $\rho_V$ is \VALRHO{} on average.
+So the large ``outlier channels'' of the key cache are, to a first approximation, constant across tokens.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/layers.pdf}
+  \caption{\textbf{Offset share by layer} at the final checkpoint, for five Pythia sizes. (a) Keys: in most layers more than 80\% of the energy of the cached keys is their per-channel mean. (b) Values: the mean is a small part of the energy, except in a few late layers.}
+  \label{fig:layers}
+\end{figure}
+
+\subsection{Per-token key quantization, and what fixes it}
+\label{sec:fix}
+Table~\ref{tab:keys} quantizes only the keys (values in fp16) to isolate their effect.
+Naive per-token quantization is catastrophic even at 4 bits: perplexity rises by \NAIVEFOUR{} on the models tested.
+Three findings stand out.
+
+\emph{Centering is the necessary first step.}
+Subtracting the calibrated key mean alone cuts the 4-bit perplexity gap by \CTRGAIN{}.
+Both of the established outlier transforms \emph{hurt} when applied to uncentered keys: per-channel smoothing (SmoothAttention~\cite{lin2024qserve}) roughly doubles the perplexity of naive per-token quantization, and Hadamard rotation (as in QuaRot~\cite{ashkboos2024quarot}) also increases it.
+Both results follow from the offset.
+Smoothing divides each channel by its standard deviation, which is small exactly in the channels that carry a large, nearly constant offset, so it inflates the offset further.
+Rotation spreads the offset over all channels, so every channel now carries part of it.
+After centering, both transforms help.
+
+\emph{Center, smooth, rotate.}
+Centering followed by smoothing and an optional rotation brings 4-bit per-token keys to within \CLOSEFOUR{} of per-channel (KIVI-style) quantization, with no token buffering, no full-precision window and no per-token metadata beyond the usual scale and zero point.
+
+\emph{At 2 bits, per-channel still wins.}
+At 2 and 3 bits, per-channel quantization remains clearly better than the best per-token variant.
+Centering removes the constant part of the keys, but what remains still has strongly unequal channel variances, and a per-channel quantizer adapts to them on every block of tokens, while a fixed calibrated smoothing cannot.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{WikiText-2 perplexity with quantized keys} (values in fp16), Pythia final checkpoints, 512-token windows. Per-token rows use groups of 64 channels; per-channel rows use blocks of 64 tokens with the incomplete last block in full precision. Bold: best per-token variant at each bit width. ``k'' = thousands.}
+  \label{tab:keys}
+  \IfFileExists{tab_keys.tex}{\input{tab_keys}}{(pending)}
+\end{table}
+
+\subsection{When does it appear? Training dynamics}
+\label{sec:dynamics}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/dynamics.pdf}
+  \caption{\textbf{Training dynamics} over eleven Pythia checkpoints. (a) Key offset share $\rho_K$ (solid) grows steadily from initialization to the end of training at all three sizes; the value offset share (dotted) stays small. (b, c) Perplexity of 4-bit keys relative to fp16, for naive per-token, centred and smoothed per-token, and per-channel quantization. Naive per-token quantization is harmless early in training and fails late, as $\rho_K$ approaches 1; the centred variant tracks per-channel throughout.}
+  \label{fig:dynamics}
+\end{figure}
+
+Pythia's checkpoints let us watch the offset form (Fig.~\ref{fig:dynamics}).
+At initialization $\rho_K$ is about \RHOINIT, close to what random weights and the QKV bias produce.
+It then grows steadily throughout training, reaching \RHOEND{} at the end.
+The cost of naive per-token quantization follows with a delay: up to step 2k it adds less than 5\% perplexity at every size, and it becomes large only in the second half of training, when $\rho_K$ passes roughly 0.85 (Fig.~\ref{fig:dose}).
+Centred per-token and per-channel quantization stay close to fp16 at every checkpoint.
+
+This has a practical implication.
+Quantization recipes are often tuned on small or briefly trained models; this result suggests such models can seriously underestimate how fragile per-token key quantization is in fully trained ones, and that the fragility should be expected to grow with training length.
+
+The usual outlier statistic, the ratio of the largest to the median channel magnitude, does not show this.
+For Pythia-70M it peaks around step 4k and then \emph{decreases} while naive per-token quantization degrades by an order of magnitude (Appendix~\ref{app:ratio}).
+That ratio measures how unequal the channels are; per-token quantization is damaged by how \emph{constant} they are.
+
+\subsection{A one-parameter model of the damage}
+\label{sec:model}
+
+\begin{figure}[t]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../figures/dose.pdf}
+    \caption{\textbf{Offset share predicts per-token damage.} Each point is one model or checkpoint (trained checkpoints only, step $\geq$ 512). Filled: naive 4-bit per-token keys; open: after centering and smoothing. Damage stays small until $\rho_K\approx0.85$ and then grows steeply; Spearman $\rho_s=\DOSESP$ (naive).}
+    \label{fig:dose}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../figures/bits.pdf}
+    \caption{\textbf{Precision recovered by centering}, per layer: measured $\tfrac12\log_2(\text{noise}_\text{naive}/\text{noise}_\text{centred})$ for 4-bit per-token keys against the prediction $\tfrac12\log_2\frac{1}{1-\rho_K}$. Pearson $r=\BITSR$ over \BITSN{} layers.}
+    \label{fig:bits}
+  \end{minipage}
+\end{figure}
+
+Why is the damage so sharply nonlinear in $\rho_K$?
+A per-token quantizer's step size is proportional to the range of the token vector, which, if channels have comparable shapes, scales with its root-mean-square size.
+For raw keys that size is $\sqrt{\mathbb{E}\lVert k\rVert^2}$; after centering it is $\sqrt{(1-\rho_K)\,\mathbb{E}\lVert k\rVert^2}$.
+The quantization noise variance therefore falls by a factor of $1/(1-\rho_K)$, which is equivalent to gaining
+\begin{equation}
+  \Delta b \approx \tfrac{1}{2}\log_2\frac{1}{1-\rho_K}\ \text{bits}.
+  \label{eq:bits}
+\end{equation}
+At $\rho_K=0.5$ this is half a bit; at $\rho_K=0.96$ it is 2.3 bits; and at the $\rho_K=0.999$ we measure in some Pythia layers it is 5 bits, more than a 4-bit quantizer has to spare.
+Figure~\ref{fig:bits} compares Eq.~\ref{eq:bits} with the measured noise reduction for every layer of several models.
+The prediction is strongly correlated with the measurement and slightly too optimistic (fitted slope \BITSSLOPE{}): the range of a token vector is set by its largest channels, which centering shrinks somewhat less than the RMS.
+
+\subsection{Other model families}
+\label{sec:general}
+Table~\ref{tab:general} repeats the key experiments on SmolLM2-135M and -360M (Llama architecture: grouped-query attention, full RoPE, no QKV bias) and Qwen2.5-0.5B (grouped-query attention with a QKV bias).
+\GENERALTEXT
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{Other model families.} WikiText-2 perplexity with quantized keys (values fp16), 512-token windows. $\rho_K$: key offset share, mean over layers. Perplexities are not comparable across columns (different tokenizers).}
+  \label{tab:general}
+  \IfFileExists{tab_general.tex}{\input{tab_general}}{(pending)}
+\end{table}
+
+\subsection{Values, and the full cache}
+\label{sec:values}
+Values have a small offset share, and per-token value quantization is already mild at 4 bits (Appendix Table~\ref{tab:values}).
+Exact value centering, folded into the output bias, does not help and slightly hurts at 2 bits, consistent with $\rho_V\approx0.1$: there is little offset to remove, and the calibrated mean adds a small mismatch.
+Quantizing keys and values together, the conclusions for keys carry over: \JOINTTEXT
+
+\subsection{What it buys: a roofline view}
+\label{sec:roofline}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/roofline.pdf}
+  \caption{\textbf{Modelled decode performance} of a 6.9B GPT-NeoX model on one H100 (datasheet bandwidth and peak), batch 16. (a) Tokens per second, up to the largest context that fits in 80\,GB. (b) Largest batch that fits. Per-token and per-channel 4-bit caches cost nearly the same; both roughly triple throughput and capacity at long context. The case for per-token is simplicity, not speed.}
+  \label{fig:roofline}
+\end{figure}
+
+Figure~\ref{fig:roofline} places these results in hardware terms with a roofline model~\cite{williams2009roofline}: per decode step, time is the larger of bytes moved over HBM bandwidth and FLOPs over peak compute, with weights read once per step and the whole cache read once per sequence.
+Group scales and zero points add 0.5 bits per element; the per-channel cache also keeps a 128-token fp16 window.
+Decode is firmly bandwidth-bound (arithmetic intensity well below the ridge point), and beyond about 4k tokens the cache is the majority of the traffic: \ROOFSHARE.
+A 4-bit cache roughly triples throughput at long context and increases the feasible batch $\sim3.6\times$; 2 bits adds another $\sim1.6\times$.
+Per-token and per-channel formats are within a few percent of each other in this model, so the argument for per-token keys is operational: they are written once, with no block buffering or residual window, and they compose with paging, eviction and prefix sharing.
+Centering keeps that simplicity: its only cost is one stored vector per head and layer.

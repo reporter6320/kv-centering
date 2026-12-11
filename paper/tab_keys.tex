@@ -1,0 +1,27 @@
+\begin{tabular}{lrrrr}
+\toprule
+Pythia & 70M & 160M & 410M & 1B \\
+\midrule
+fp16 KV cache & 66.8 & 39.0 & 22.6 & 18.2 \\
+\midrule\multicolumn{5}{l}{\textit{4-bit keys, fp16 values}}\\
+per-token & 465.5 & 531.7 & 106.8 & 18.8 \\
+\quad + smoothing & 1.1k & 1.3k & 179.8 & -- \\
+\quad + centering & 123.4 & 92.5 & 37.8 & \textbf{18.5} \\
+\quad + center + smooth ($\alpha{=}0.5$) & 84.1 & 55.4 & 30.5 & -- \\
+\quad + center + smooth ($\alpha{=}1$) & \textbf{75.2} & \textbf{49.7} & \textbf{30.0} & -- \\
+per-channel (KIVI-style) & 71.0 & 45.0 & 25.9 & -- \\
+\midrule\multicolumn{5}{l}{\textit{3-bit keys, fp16 values}}\\
+per-token & 773.4 & 1.3k & 317.1 & 21.6 \\
+\quad + smoothing & 2.3k & 3.8k & 1.3k & 49.9 \\
+\quad + centering & 201.4 & 261.9 & 66.4 & \textbf{20.0} \\
+\quad + center + smooth ($\alpha{=}0.5$) & 125.2 & 128.8 & \textbf{57.6} & -- \\
+\quad + center + smooth ($\alpha{=}1$) & \textbf{113.5} & \textbf{96.8} & 57.9 & -- \\
+per-channel (KIVI-style) & 87.9 & 70.5 & 34.0 & -- \\
+\midrule\multicolumn{5}{l}{\textit{2-bit keys, fp16 values}}\\
+per-token & 3.0k & 4.5k & 5.2k & 69.6 \\
+\quad + centering & 489.0 & 1.1k & 489.0 & \textbf{31.1} \\
+\quad + center + smooth ($\alpha{=}0.5$) & \textbf{319.9} & \textbf{645.3} & \textbf{262.1} & -- \\
+\quad + center + smooth ($\alpha{=}1$) & 477.3 & 928.3 & 506.3 & -- \\
+per-channel (KIVI-style) & 169.6 & 251.7 & 72.7 & -- \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,160 @@
+"""Run all experiments. Resumable: finished (model, revision, config) rows are skipped.
+
+  A: scale sweep, final checkpoints of Pythia-70m ... 1.4b, many quantization configs
+  B: training-dynamics sweep over Pythia checkpoints for 70m / 160m / 410m
+"""
+import json
+import os
+import shutil
+import sys
+import time
+
+import torch
+from transformers import AutoTokenizer
+
+import kvq
+from kvq import KVConfig as C
+
+torch.manual_seed(0)
+torch.set_num_threads(os.cpu_count())
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES = os.path.join(ROOT, "results")
+N_EVAL, N_CAL, SEQ = 32, 16, 512
+
+CONFIGS_A = (
+    [C()]
+    + [C("tok", b) for b in (2, 3, 4, 8)]
+    + [C("tok", b, center_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, smooth_k=1) for b in (3, 4)]
+    + [C("tok", b, center_k=True, smooth_k=1) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, smooth_k=0.5) for b in (2, 3, 4)]
+    + [C("ch", b) for b in (2, 3, 4)]
+    + [C(None, 16, "tok", b) for b in (2, 3, 4)]
+    + [C(None, 16, "tok", b, center_v=True) for b in (2, 3, 4)]
+    + [C(None, 16, "ch", b) for b in (2, 4)]
+    + [
+        C("tok", 4, "tok", 4),
+        C("tok", 4, "tok", 4, center_k=True, smooth_k=1),
+        C("tok", 3, "tok", 3, center_k=True, smooth_k=1),
+        C("ch", 4, "tok", 4),
+        C("ch", 2, "tok", 2),
+    ]
+    + [C("tok", b, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, smooth_k=0.5, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", 4, center_k=True, smooth_k=1, rotate_k=True)]
+    + [C("tok", 4, "tok", 4, center_k=True, rotate_k=True),
+       C("tok", 3, "tok", 3, center_k=True, rotate_k=True),
+       C("tok", 2, "tok", 2, center_k=True, rotate_k=True)]
+)
+CONFIGS_B = [
+    C(),
+    C("tok", 4),
+    C("tok", 4, center_k=True),
+    C("tok", 4, smooth_k=1),
+    C("tok", 4, center_k=True, smooth_k=1),
+    C("tok", 2, center_k=True, smooth_k=1),
+    C("ch", 4),
+    C("ch", 2),
+    C(None, 16, "tok", 4),
+    C(None, 16, "tok", 2),
+]
+CONFIGS_C = (
+    [C()]
+    + [C("tok", b) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True) for b in (2, 3, 4)]
+    + [C("tok", 4, smooth_k=1)]
+    + [C("tok", b, center_k=True, smooth_k=1) for b in (2, 3, 4)]
+    + [C("ch", b) for b in (2, 3, 4)]
+    + [C(None, 16, "tok", b) for b in (2, 4)]
+    + [C(None, 16, "tok", 4, center_v=True)]
+    + [C("tok", b, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, smooth_k=0.5, rotate_k=True) for b in (2, 3, 4)]
+    + [C("tok", b, center_k=True, smooth_k=0.5) for b in (2, 3, 4)]
+)
+MODELS_C = ["HuggingFaceTB/SmolLM2-135M", "HuggingFaceTB/SmolLM2-360M", "Qwen/Qwen2.5-0.5B"]
+STEPS_B = [0, 128, 512, 1000, 2000, 4000, 8000, 16000, 33000, 66000, 143000]
+
+
+def done_keys(path):
+    if not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        return {(r["model"], r["rev"], r["cfg"]) for r in map(json.loads, f)}
+
+
+def append(path, row):
+    with open(path, "a") as f:
+        f.write(json.dumps(row) + "\n")
+
+
+def drop_cache(model):
+    from huggingface_hub.constants import HF_HUB_CACHE
+
+    d = os.path.join(HF_HUB_CACHE, "models--" + model.replace("/", "--"))
+    shutil.rmtree(d, ignore_errors=True)
+
+
+def run(model, rev, configs, out, stats_out):
+    done = done_keys(out)
+    need = [c for c in configs if (model, rev, c.name()) not in done]
+    need_stats = (model, rev, "stats") not in done_keys(stats_out)
+    if not need and not need_stats:
+        return
+    t0 = time.time()
+    tok = AutoTokenizer.from_pretrained(model)
+    toks = kvq.load_eval_tokens(tok, N_EVAL, SEQ)
+    cal = kvq.load_calib_tokens(tok, N_CAL, SEQ)
+    m = kvq.load_model(model, rev)
+    kvq.calibrate_center(m, cal)
+    for c in need:
+        t = time.time()
+        p = kvq.perplexity(m, toks, c)
+        append(out, {"model": model, "rev": rev, "cfg": c.name(), "ppl": p, "sec": time.time() - t})
+        print(f"{model} {rev} {c.name():32s} {p:10.3f}", flush=True)
+    if need_stats:
+        s = kvq.collect_stats(m, toks)
+        append(stats_out, {"model": model, "rev": rev, "cfg": "stats", "layers": s})
+    del m
+    print(f"== {model} {rev} done in {time.time() - t0:.0f}s", flush=True)
+
+
+def sweep_b(size):
+    model = f"EleutherAI/pythia-{size}"
+    for st in STEPS_B:
+        run(model, f"step{st}", CONFIGS_B, f"{RES}/B_ppl.jsonl", f"{RES}/B_stats.jsonl")
+        drop_cache(model)
+
+
+def sweep_a():
+    for size in ("70m", "160m", "410m", "1b", "1.4b"):
+        model = f"EleutherAI/pythia-{size}"
+        run(model, "main", CONFIGS_A, f"{RES}/A_ppl.jsonl", f"{RES}/A_stats.jsonl")
+        drop_cache(model)
+
+
+def sweep_c():
+    for model in MODELS_C:
+        run(model, "main", CONFIGS_C, f"{RES}/C_ppl.jsonl", f"{RES}/C_stats.jsonl")
+        drop_cache(model)
+
+
+def with_retry(fn, *a, tries=5):
+    for i in range(tries):
+        try:
+            return fn(*a)
+        except Exception as e:  # network / rate-limit errors: back off and resume
+            print(f"!! {fn.__name__}{a} failed ({e!r}); retry {i + 1}/{tries}", flush=True)
+            time.sleep(120 * (i + 1))
+
+
+if __name__ == "__main__":
+    plan = sys.argv[1:] or ["B70m", "A", "B160m", "B410m", "C"]
+    for p in plan:
+        if p == "A":
+            with_retry(sweep_a)
+        elif p == "C":
+            with_retry(sweep_c)
+        else:
+            with_retry(sweep_b, p[1:])
