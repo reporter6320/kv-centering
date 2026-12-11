@@ -68,6 +68,7 @@ At initialization $\rho_K$ is about \RHOINIT, close to what random weights and t
 It then grows steadily throughout training, reaching \RHOEND{} at the end.
 The cost of naive per-token quantization follows with a delay: up to step 2k it adds less than 5\% perplexity at every size, and it becomes large only in the second half of training, when $\rho_K$ passes roughly 0.85 (Fig.~\ref{fig:dose}).
 Centred per-token and per-channel quantization stay close to fp16 at every checkpoint.
+(For the two smallest models, fp16 perplexity itself rises slightly between steps 66k and 143k on our evaluation windows; we always normalize by the fp16 perplexity of the same checkpoint.)
 
 This has a practical implication.
 Quantization recipes are often tuned on small or briefly trained models; this result suggests such models can seriously underestimate how fragile per-token key quantization is in fully trained ones, and that the fragility should be expected to grow with training length.

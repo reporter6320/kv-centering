@@ -229,3 +229,136 @@ EleutherAI/pythia-160m step143000 V-tok4                               39.201
 EleutherAI/pythia-160m step143000 V-tok2                               46.943
 == EleutherAI/pythia-160m step143000 done in 144s
 Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3176.93it/s]
+EleutherAI/pythia-410m step0 fp                                63097.986
+EleutherAI/pythia-410m step0 K-tok4                            63101.694
+EleutherAI/pythia-410m step0 K-tok4+ctr                        63095.499
+EleutherAI/pythia-410m step0 K-tok4+sm1                        63095.906
+EleutherAI/pythia-410m step0 K-tok4+ctr+sm1                    63095.393
+EleutherAI/pythia-410m step0 K-tok2+ctr+sm1                    63105.794
+EleutherAI/pythia-410m step0 K-ch4                             63098.604
+EleutherAI/pythia-410m step0 K-ch2                             63095.258
+EleutherAI/pythia-410m step0 V-tok4                            63052.933
+EleutherAI/pythia-410m step0 V-tok2                            63202.590
+== EleutherAI/pythia-410m step0 done in 406s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3117.10it/s]
+EleutherAI/pythia-410m step128 fp                                 5965.314
+EleutherAI/pythia-410m step128 K-tok4                             5965.608
+EleutherAI/pythia-410m step128 K-tok4+ctr                         5964.999
+EleutherAI/pythia-410m step128 K-tok4+sm1                         5965.280
+EleutherAI/pythia-410m step128 K-tok4+ctr+sm1                     5965.447
+EleutherAI/pythia-410m step128 K-tok2+ctr+sm1                     5965.990
+EleutherAI/pythia-410m step128 K-ch4                              5965.210
+EleutherAI/pythia-410m step128 K-ch2                              5966.849
+EleutherAI/pythia-410m step128 V-tok4                             5967.260
+EleutherAI/pythia-410m step128 V-tok2                             5965.581
+== EleutherAI/pythia-410m step128 done in 404s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3366.10it/s]
+EleutherAI/pythia-410m step512 fp                                 1106.178
+EleutherAI/pythia-410m step512 K-tok4                             1108.161
+EleutherAI/pythia-410m step512 K-tok4+ctr                         1107.909
+EleutherAI/pythia-410m step512 K-tok4+sm1                         1112.078
+EleutherAI/pythia-410m step512 K-tok4+ctr+sm1                     1108.483
+EleutherAI/pythia-410m step512 K-tok2+ctr+sm1                     1147.321
+EleutherAI/pythia-410m step512 K-ch4                              1106.094
+EleutherAI/pythia-410m step512 K-ch2                              1114.750
+EleutherAI/pythia-410m step512 V-tok4                             1106.287
+EleutherAI/pythia-410m step512 V-tok2                             1112.720
+== EleutherAI/pythia-410m step512 done in 421s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3447.86it/s]
+EleutherAI/pythia-410m step1000 fp                                  182.492
+EleutherAI/pythia-410m step1000 K-tok4                              184.417
+EleutherAI/pythia-410m step1000 K-tok4+ctr                          183.713
+EleutherAI/pythia-410m step1000 K-tok4+sm1                          200.255
+EleutherAI/pythia-410m step1000 K-tok4+ctr+sm1                      184.187
+EleutherAI/pythia-410m step1000 K-tok2+ctr+sm1                      279.181
+EleutherAI/pythia-410m step1000 K-ch4                               183.102
+EleutherAI/pythia-410m step1000 K-ch2                               205.681
+EleutherAI/pythia-410m step1000 V-tok4                              182.773
+EleutherAI/pythia-410m step1000 V-tok2                              190.704
+== EleutherAI/pythia-410m step1000 done in 435s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3086.03it/s]
+EleutherAI/pythia-410m step2000 fp                                   68.442
+EleutherAI/pythia-410m step2000 K-tok4                               69.209
+EleutherAI/pythia-410m step2000 K-tok4+ctr                           68.877
+EleutherAI/pythia-410m step2000 K-tok4+sm1                           76.490
+EleutherAI/pythia-410m step2000 K-tok4+ctr+sm1                       69.154
+EleutherAI/pythia-410m step2000 K-tok2+ctr+sm1                      110.055
+EleutherAI/pythia-410m step2000 K-ch4                                68.560
+EleutherAI/pythia-410m step2000 K-ch2                                76.387
+EleutherAI/pythia-410m step2000 V-tok4                               68.626
+EleutherAI/pythia-410m step2000 V-tok2                               72.317
+== EleutherAI/pythia-410m step2000 done in 413s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3088.72it/s]
+EleutherAI/pythia-410m step4000 fp                                   44.401
+EleutherAI/pythia-410m step4000 K-tok4                               45.191
+EleutherAI/pythia-410m step4000 K-tok4+ctr                           44.737
+EleutherAI/pythia-410m step4000 K-tok4+sm1                           50.378
+EleutherAI/pythia-410m step4000 K-tok4+ctr+sm1                       44.886
+EleutherAI/pythia-410m step4000 K-tok2+ctr+sm1                       76.968
+EleutherAI/pythia-410m step4000 K-ch4                                44.568
+EleutherAI/pythia-410m step4000 K-ch2                                49.697
+EleutherAI/pythia-410m step4000 V-tok4                               44.520
+EleutherAI/pythia-410m step4000 V-tok2                               46.547
+== EleutherAI/pythia-410m step4000 done in 424s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3982.30it/s]
+EleutherAI/pythia-410m step8000 fp                                   35.437
+EleutherAI/pythia-410m step8000 K-tok4                               36.065
+EleutherAI/pythia-410m step8000 K-tok4+ctr                           35.709
+EleutherAI/pythia-410m step8000 K-tok4+sm1                           40.304
+EleutherAI/pythia-410m step8000 K-tok4+ctr+sm1                       35.783
+EleutherAI/pythia-410m step8000 K-tok2+ctr+sm1                       68.330
+EleutherAI/pythia-410m step8000 K-ch4                                35.536
+EleutherAI/pythia-410m step8000 K-ch2                                39.593
+EleutherAI/pythia-410m step8000 V-tok4                               35.507
+EleutherAI/pythia-410m step8000 V-tok2                               37.375
+== EleutherAI/pythia-410m step8000 done in 431s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3754.30it/s]
+EleutherAI/pythia-410m step16000 fp                                   29.562
+EleutherAI/pythia-410m step16000 K-tok4                               30.367
+EleutherAI/pythia-410m step16000 K-tok4+ctr                           30.065
+EleutherAI/pythia-410m step16000 K-tok4+sm1                           35.045
+EleutherAI/pythia-410m step16000 K-tok4+ctr+sm1                       29.966
+EleutherAI/pythia-410m step16000 K-tok2+ctr+sm1                       70.063
+EleutherAI/pythia-410m step16000 K-ch4                                29.690
+EleutherAI/pythia-410m step16000 K-ch2                                33.362
+EleutherAI/pythia-410m step16000 V-tok4                               29.599
+EleutherAI/pythia-410m step16000 V-tok2                               31.390
+== EleutherAI/pythia-410m step16000 done in 449s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 198/292 [00:00<00:00, 1978.72it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 2540.91it/s]
+EleutherAI/pythia-410m step33000 fp                                   26.779
+EleutherAI/pythia-410m step33000 K-tok4                               28.071
+EleutherAI/pythia-410m step33000 K-tok4+ctr                           27.299
+EleutherAI/pythia-410m step33000 K-tok4+sm1                           32.828
+EleutherAI/pythia-410m step33000 K-tok4+ctr+sm1                       27.375
+EleutherAI/pythia-410m step33000 K-tok2+ctr+sm1                       74.705
+EleutherAI/pythia-410m step33000 K-ch4                                26.907
+EleutherAI/pythia-410m step33000 K-ch2                                31.588
+EleutherAI/pythia-410m step33000 V-tok4                               26.864
+EleutherAI/pythia-410m step33000 V-tok2                               28.839
+== EleutherAI/pythia-410m step33000 done in 384s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3031.05it/s]
+EleutherAI/pythia-410m step66000 fp                                   24.310
+EleutherAI/pythia-410m step66000 K-tok4                               29.325
+EleutherAI/pythia-410m step66000 K-tok4+ctr                           25.485
+EleutherAI/pythia-410m step66000 K-tok4+sm1                           39.777
+EleutherAI/pythia-410m step66000 K-tok4+ctr+sm1                       25.356
+EleutherAI/pythia-410m step66000 K-tok2+ctr+sm1                      102.557
+EleutherAI/pythia-410m step66000 K-ch4                                24.520
+EleutherAI/pythia-410m step66000 K-ch2                                30.820
+EleutherAI/pythia-410m step66000 V-tok4                               24.371
+EleutherAI/pythia-410m step66000 V-tok2                               26.376
+== EleutherAI/pythia-410m step66000 done in 377s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 3768.50it/s]
+EleutherAI/pythia-410m step143000 fp                                   22.572
+EleutherAI/pythia-410m step143000 K-tok4                              106.846
+EleutherAI/pythia-410m step143000 K-tok4+ctr                           37.750
+EleutherAI/pythia-410m step143000 K-tok4+sm1                          179.848
+EleutherAI/pythia-410m step143000 K-tok4+ctr+sm1                       30.015
+EleutherAI/pythia-410m step143000 K-tok2+ctr+sm1                      506.350
+EleutherAI/pythia-410m step143000 K-ch4                                25.896
+EleutherAI/pythia-410m step143000 K-ch2                                72.698
+EleutherAI/pythia-410m step143000 V-tok4                               22.673
+EleutherAI/pythia-410m step143000 V-tok2                               25.413
+== EleutherAI/pythia-410m step143000 done in 380s
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:   0%|          | 1/272 [00:03<15:25,  3.42s/it]Loading weights:   6%|▌         | 16/272 [00:03<00:45,  5.65it/s]Loading weights:  26%|██▋       | 72/272 [00:03<00:06, 31.63it/s]Loading weights:  33%|███▎      | 89/272 [00:04<00:05, 35.45it/s]Loading weights:  37%|███▋      | 101/272 [00:04<00:04, 39.44it/s]Loading weights:  41%|████      | 111/272 [00:04<00:04, 38.80it/s]Loading weights:  44%|████▍     | 119/272 [00:04<00:03, 42.51it/s]Loading weights:  47%|████▋     | 127/272 [00:05<00:03, 39.13it/s]Loading weights:  49%|████▉     | 134/272 [00:05<00:03, 36.44it/s]Loading weights:  51%|█████▏    | 140/272 [00:05<00:04, 28.81it/s]Loading weights:  56%|█████▌    | 152/272 [00:05<00:03, 38.87it/s]Loading weights:  58%|█████▊    | 158/272 [00:06<00:03, 32.17it/s]Loading weights:  63%|██████▎   | 171/272 [00:06<00:02, 37.68it/s]Loading weights:  68%|██████▊   | 184/272 [00:06<00:02, 36.59it/s]Loading weights:  71%|███████   | 193/272 [00:06<00:01, 40.07it/s]Loading weights:  73%|███████▎  | 199/272 [00:07<00:02, 35.78it/s]Loading weights:  76%|███████▌  | 207/272 [00:07<00:02, 31.43it/s]Loading weights:  79%|███████▉  | 215/272 [00:07<00:02, 27.60it/s]Loading weights:  81%|████████  | 220/272 [00:08<00:01, 30.18it/s]Loading weights:  82%|████████▏ | 224/272 [00:08<00:01, 28.46it/s]Loading weights:  86%|████████▋ | 235/272 [00:08<00:00, 37.74it/s]Loading weights:  88%|████████▊ | 240/272 [00:08<00:00, 37.37it/s]Loading weights:  90%|█████████ | 245/272 [00:08<00:01, 26.15it/s]Loading weights:  92%|█████████▏| 249/272 [00:09<00:00, 26.06it/s]Loading weights:  94%|█████████▍| 255/272 [00:09<00:00, 30.55it/s]Loading weights:  96%|█████████▌| 261/272 [00:09<00:00, 31.51it/s]Loading weights: 100%|██████████| 272/272 [00:09<00:00, 29.11it/s]
