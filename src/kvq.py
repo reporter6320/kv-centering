@@ -19,19 +19,23 @@ from transformers.integrations.sdpa_attention import sdpa_attention_forward
 # Quantizers
 # --------------------------------------------------------------------------- #
 def _fake_quant(x: torch.Tensor, bits: int, dim: int) -> torch.Tensor:
-    """Asymmetric min-max round-to-nearest fake quantization along `dim`."""
+    """Asymmetric min-max round-to-nearest fake quantization along `dim` (computed in fp32)."""
+    dt = x.dtype
+    x = x.float()
     xmin = x.amin(dim=dim, keepdim=True)
     xmax = x.amax(dim=dim, keepdim=True)
     levels = 2**bits - 1
     scale = (xmax - xmin).clamp(min=1e-8) / levels
     q = torch.round((x - xmin) / scale).clamp(0, levels)
-    return q * scale + xmin
+    return (q * scale + xmin).to(dt)
 
 
 def quant_per_token(x: torch.Tensor, bits: int, group: int) -> torch.Tensor:
     """x: [B, H, T, D]. One scale/zero per (token, group of `group` channels)."""
     B, H, T, D = x.shape
     g = min(group, D)
+    if D % g:  # e.g. head dim 80: one group per head
+        g = D
     xg = x.reshape(B, H, T, D // g, g)
     return _fake_quant(xg, bits, dim=-1).reshape(B, H, T, D)
 
@@ -106,8 +110,12 @@ _HAD = {}
 
 def hadamard(d: int, device=None) -> torch.Tensor:
     """Orthonormal random-sign Hadamard matrix (fixed seed), d a power of two."""
+    if d not in _HAD and d & (d - 1):
+        # not a power of two (e.g. 80): use a fixed random orthogonal matrix instead
+        g = torch.Generator().manual_seed(1234)
+        q, r = torch.linalg.qr(torch.randn(d, d, generator=g))
+        _HAD[d] = q * torch.sign(torch.diagonal(r))[None, :]
     if d not in _HAD:
-        assert d & (d - 1) == 0, d
         H = torch.ones(1, 1)
         while H.shape[0] < d:
             H = torch.cat([torch.cat([H, H], 1), torch.cat([H, -H], 1)], 0)
@@ -306,11 +314,11 @@ def load_calib_tokens(tokenizer, n_seq: int, seq_len: int) -> torch.Tensor:
     return ids[: n_seq * seq_len].view(n_seq, seq_len)
 
 
-def load_model(name: str, revision: str = "main"):
+def load_model(name: str, revision: str = "main", dtype=torch.float32):
     from transformers import AutoModelForCausalLM
 
     m = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, attn_implementation="kvq", dtype=torch.float32
+        name, revision=revision, attn_implementation="kvq", dtype=dtype
     )
     m.eval()
     return m

@@ -7,25 +7,28 @@ Saumya Roy, KTH Royal Institute of Technology. Preprint, December 2026.
 
 ## Summary
 
-In trained Pythia models, most of the energy of the cached keys (79–96% averaged over layers, in four
-of five sizes) is a single constant vector per attention head: the per-channel mean of the keys.
+In trained Pythia models, most of the energy of the cached keys (79–96% averaged over layers, in five
+of six sizes from 70M to 2.8B) is a single constant vector per attention head: the per-channel mean of the keys.
 Softmax attention ignores it (`q·(k − c)` shifts every logit of a query by the same amount), but a
 per-token quantizer spends its whole range on it.
 
-- The **key offset share** ρ_K predicts per-token key-quantization damage across 5 Pythia sizes,
-  33 training checkpoints, SmolLM2 and Qwen2.5 (Spearman 0.92). Pythia-1B, the only size with a small
+- The **key offset share** ρ_K predicts per-token key-quantization damage across 6 Pythia sizes,
+  42 training checkpoints, SmolLM2 and Qwen2.5 (Spearman 0.94). Pythia-1B, the only size with a small
   offset (ρ_K = 0.49), is also the only Pythia size whose keys quantize well per token.
-- Over Pythia's training ρ_K grows to 0.80–0.96, and 4-bit per-token keys break only late in
+- Over Pythia's training ρ_K grows to 0.80–0.96 (in Pythia-1B it levels off near 0.5), and 4-bit per-token keys break only late in
   training (up to 17× the fp16 perplexity); the usual max/median outlier ratio falls meanwhile.
 - Centering recovers about ½·log₂(1/(1−ρ_K)) bits; measured on 168 layers, r = 0.88.
 - Subtracting a calibrated key mean is exact and free. On high-offset Pythia models, smoothing and
   Hadamard rotation *hurt* uncentered keys; after centering they help. With center + smooth + rotate,
-  4-bit per-token keys are within ~1% of per-channel perplexity on Pythia-1.4B, Qwen2.5-0.5B and SmolLM2.
+  4-bit per-token keys are within ~1% of per-channel perplexity on Pythia-1.4B/2.8B, Qwen2.5-0.5B and SmolLM2
+  (about 2% at 2048-token context).
   At 2 bits per-channel quantization still wins.
 - A roofline model (A100/H100 datasheet numbers): at 32k context the KV cache is 95% of decode traffic,
   and a 4-bit cache roughly triples throughput.
 
-Limitations: models up to 1.4B, WikiText-2 perplexity only, simulated quantization, analytical cost model.
+- The calibrated mean is robust: computing it on Python code instead of Wikipedia, or from a single 512-token window, barely changes results.
+
+Limitations: models up to 2.8B, WikiText-2 perplexity only (512 and 2048 tokens), simulated quantization, analytical cost model.
 
 ## Reproduce
 
@@ -36,7 +39,10 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install transformers datasets matplotlib
 cd src
 python3 sweep.py        # all perplexity runs -> results/*.jsonl (resumable)
+python3 sweep.py D E    # Pythia-1B training run, Pythia-2.8B
 python3 bits.py         # per-layer bits-recovered test -> results/bits.jsonl
+python3 calib.py        # calibration-data robustness -> results/calib.jsonl
+python3 ctx.py && python3 ctx_recal.py   # 2048-token context -> results/F_ppl.jsonl
 python3 roofline.py     # analytical cost model -> results/roofline.json
 python3 teaser.py       # Figure 1
 python3 analyze.py      # all other figures, tables and quoted numbers

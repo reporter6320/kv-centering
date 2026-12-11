@@ -1,0 +1,109 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 4147.16it/s]
+EleutherAI/pythia-1b step512 fp                                  573.016
+EleutherAI/pythia-1b step512 K-tok4                              573.607
+EleutherAI/pythia-1b step512 K-tok4+ctr                          573.305
+EleutherAI/pythia-1b step512 K-tok2                              591.549
+EleutherAI/pythia-1b step512 K-tok2+ctr                          588.949
+EleutherAI/pythia-1b step512 K-tok2+ctr+sm0.5+rot                582.066
+EleutherAI/pythia-1b step512 K-ch4                               573.498
+EleutherAI/pythia-1b step512 K-ch2                               579.446
+== EleutherAI/pythia-1b step512 done in 810s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 3272.33it/s]
+EleutherAI/pythia-1b step1000 fp                                  134.306
+EleutherAI/pythia-1b step1000 K-tok4                              134.760
+EleutherAI/pythia-1b step1000 K-tok4+ctr                          134.506
+EleutherAI/pythia-1b step1000 K-tok2                              152.026
+EleutherAI/pythia-1b step1000 K-tok2+ctr                          145.640
+EleutherAI/pythia-1b step1000 K-tok2+ctr+sm0.5+rot                141.583
+EleutherAI/pythia-1b step1000 K-ch4                               134.575
+EleutherAI/pythia-1b step1000 K-ch2                               138.404
+== EleutherAI/pythia-1b step1000 done in 772s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 3442.30it/s]
+EleutherAI/pythia-1b step2000 fp                                   57.769
+EleutherAI/pythia-1b step2000 K-tok4                               58.077
+EleutherAI/pythia-1b step2000 K-tok4+ctr                           57.909
+EleutherAI/pythia-1b step2000 K-tok2                               69.891
+EleutherAI/pythia-1b step2000 K-tok2+ctr                           61.884
+EleutherAI/pythia-1b step2000 K-tok2+ctr+sm0.5+rot                 60.590
+EleutherAI/pythia-1b step2000 K-ch4                                57.874
+EleutherAI/pythia-1b step2000 K-ch2                                59.189
+== EleutherAI/pythia-1b step2000 done in 718s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 2762.78it/s]
+EleutherAI/pythia-1b step4000 fp                                   36.306
+EleutherAI/pythia-1b step4000 K-tok4                               36.611
+EleutherAI/pythia-1b step4000 K-tok4+ctr                           36.408
+EleutherAI/pythia-1b step4000 K-tok2                               49.392
+EleutherAI/pythia-1b step4000 K-tok2+ctr                           40.095
+EleutherAI/pythia-1b step4000 K-tok2+ctr+sm0.5+rot                 38.707
+EleutherAI/pythia-1b step4000 K-ch4                                36.320
+EleutherAI/pythia-1b step4000 K-ch2                                37.462
+== EleutherAI/pythia-1b step4000 done in 851s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 2970.29it/s]
+EleutherAI/pythia-1b step8000 fp                                   28.363
+EleutherAI/pythia-1b step8000 K-tok4                               28.640
+EleutherAI/pythia-1b step8000 K-tok4+ctr                           28.489
+EleutherAI/pythia-1b step8000 K-tok2                               41.635
+EleutherAI/pythia-1b step8000 K-tok2+ctr                           32.429
+EleutherAI/pythia-1b step8000 K-tok2+ctr+sm0.5+rot                 30.387
+EleutherAI/pythia-1b step8000 K-ch4                                28.402
+EleutherAI/pythia-1b step8000 K-ch2                                29.719
+== EleutherAI/pythia-1b step8000 done in 824s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 3934.56it/s]
+EleutherAI/pythia-1b step16000 fp                                   24.354
+EleutherAI/pythia-1b step16000 K-tok4                               24.672
+EleutherAI/pythia-1b step16000 K-tok4+ctr                           24.549
+EleutherAI/pythia-1b step16000 K-tok2                               45.072
+EleutherAI/pythia-1b step16000 K-tok2+ctr                           29.223
+EleutherAI/pythia-1b step16000 K-tok2+ctr+sm0.5+rot                 26.520
+EleutherAI/pythia-1b step16000 K-ch4                                24.405
+EleutherAI/pythia-1b step16000 K-ch2                                25.676
+== EleutherAI/pythia-1b step16000 done in 833s
+/usr/local/lib/python3.13/site-packages/huggingface_hub/file_download.py:786: UserWarning: Not enough free disk space to download the file. The expected file size is: 4047.15 MB. The target location /root/.cache/huggingface/hub/models--EleutherAI--pythia-1b/blobs only has 886.46 MB free disk space.
+  warnings.warn(
+!! sweep_d() failed (OSError("Can't load the model for 'EleutherAI/pythia-1b'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'EleutherAI/pythia-1b' is the correct path to a directory containing a file named pytorch_model.bin.")); retry 1/5
+/usr/local/lib/python3.13/site-packages/huggingface_hub/file_download.py:786: UserWarning: Not enough free disk space to download the file. The expected file size is: 4047.15 MB. The target location /root/.cache/huggingface/hub/models--EleutherAI--pythia-1b/blobs only has 886.40 MB free disk space.
+  warnings.warn(
+!! sweep_d() failed (OSError("Can't load the model for 'EleutherAI/pythia-1b'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'EleutherAI/pythia-1b' is the correct path to a directory containing a file named pytorch_model.bin.")); retry 2/5
+/usr/local/lib/python3.13/site-packages/huggingface_hub/file_download.py:786: UserWarning: Not enough free disk space to download the file. The expected file size is: 4047.15 MB. The target location /root/.cache/huggingface/hub/models--EleutherAI--pythia-1b/blobs only has 886.33 MB free disk space.
+  warnings.warn(
+!! sweep_d() failed (OSError("Can't load the model for 'EleutherAI/pythia-1b'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'EleutherAI/pythia-1b' is the correct path to a directory containing a file named pytorch_model.bin.")); retry 3/5
+/usr/local/lib/python3.13/site-packages/huggingface_hub/file_download.py:786: UserWarning: Not enough free disk space to download the file. The expected file size is: 4047.15 MB. The target location /root/.cache/huggingface/hub/models--EleutherAI--pythia-1b/blobs only has 886.25 MB free disk space.
+  warnings.warn(
+!! sweep_d() failed (OSError("Can't load the model for 'EleutherAI/pythia-1b'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'EleutherAI/pythia-1b' is the correct path to a directory containing a file named pytorch_model.bin.")); retry 4/5
+/usr/local/lib/python3.13/site-packages/huggingface_hub/file_download.py:786: UserWarning: Not enough free disk space to download the file. The expected file size is: 4047.15 MB. The target location /root/.cache/huggingface/hub/models--EleutherAI--pythia-1b/blobs only has 886.18 MB free disk space.
+  warnings.warn(
+!! sweep_d() failed (OSError("Can't load the model for 'EleutherAI/pythia-1b'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'EleutherAI/pythia-1b' is the correct path to a directory containing a file named pytorch_model.bin.")); retry 5/5
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 3701.45it/s]
+EleutherAI/pythia-1b step33000 fp                                   21.883
+EleutherAI/pythia-1b step33000 K-tok4                               22.200
+EleutherAI/pythia-1b step33000 K-tok4+ctr                           22.000
+EleutherAI/pythia-1b step33000 K-tok2                               48.559
+EleutherAI/pythia-1b step33000 K-tok2+ctr                           27.633
+EleutherAI/pythia-1b step33000 K-tok2+ctr+sm0.5+rot                 24.188
+EleutherAI/pythia-1b step33000 K-ch4                                21.930
+EleutherAI/pythia-1b step33000 K-ch2                                23.591
+== EleutherAI/pythia-1b step33000 done in 701s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 4629.27it/s]
+EleutherAI/pythia-1b step66000 fp                                   20.066
+EleutherAI/pythia-1b step66000 K-tok4                               20.494
+EleutherAI/pythia-1b step66000 K-tok4+ctr                           20.273
+EleutherAI/pythia-1b step66000 K-tok2                               52.503
+EleutherAI/pythia-1b step66000 K-tok2+ctr                           27.487
+EleutherAI/pythia-1b step66000 K-tok2+ctr+sm0.5+rot                 22.943
+EleutherAI/pythia-1b step66000 K-ch4                                20.128
+EleutherAI/pythia-1b step66000 K-ch2                                22.175
+== EleutherAI/pythia-1b step66000 done in 759s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 4450.60it/s]
+EleutherAI/pythia-1b step143000 fp                                   18.245
+EleutherAI/pythia-1b step143000 K-tok4                               18.771
+EleutherAI/pythia-1b step143000 K-tok4+ctr                           18.473
+EleutherAI/pythia-1b step143000 K-tok2                               69.580
+EleutherAI/pythia-1b step143000 K-tok2+ctr                           31.108
+EleutherAI/pythia-1b step143000 K-tok2+ctr+sm0.5+rot                 22.442
+EleutherAI/pythia-1b step143000 K-ch4                                18.309
+EleutherAI/pythia-1b step143000 K-ch2                                21.091
+== EleutherAI/pythia-1b step143000 done in 728s

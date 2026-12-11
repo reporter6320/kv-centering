@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Keys & \multicolumn{4}{c}{pythia-410m} & \multicolumn{4}{c}{Qwen2.5-0.5B} \\
+ & wiki 8k & code 8k & wiki 512 & wiki 64 & wiki 8k & code 8k & wiki 512 & wiki 64 \\
+\midrule
+4b, center & 37.8 & 40.1 & 37.5 & 40.0 & 27.6 & 27.8 & 27.2 & 22.8 \\
+4b, center + smooth & 30.0 & 30.6 & 30.4 & 40.4 & 17.0 & 16.5 & 16.9 & 18.6 \\
+2b, center & 489.0 & 464.1 & 454.5 & 799.9 & 476.7 & 358.9 & 440.4 & 461.6 \\
+2b, center + smooth + rotate & 207.0 & 205.9 & 220.5 & 204.1 & 46.6 & 46.0 & 53.8 & 97.4 \\
+\midrule
+rel.\ distance of mean & -- & 0.11 & 0.05 & 0.30 & -- & 0.20 & 0.12 & 0.47 \\
+\bottomrule
+\end{tabular}

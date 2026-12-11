@@ -18,9 +18,9 @@ One hypothesis, consistent with \cite{bondarenko2023quantizable}, is that a larg
 
 \paragraph{Limitations.}
 This is a small-scale study.
-The largest model is 1.4B parameters, evaluation is perplexity on WikiText-2 with 512-token windows, and we do not evaluate long-context or downstream tasks.
+The largest model is 2.8B parameters, evaluation is perplexity on WikiText-2 with 512- and 2048-token windows, and we do not evaluate downstream tasks or contexts beyond 2048 tokens, where position drift in the rotary channels (\S\ref{sec:ctx}) is likely to matter more.
 Quantization is simulated (fake-quantized in fp32), so we report no measured kernel speedups; the throughput numbers come from an analytical model with datasheet constants and should be read as upper bounds.
-Calibration uses a single domain (WikiText-2 train); we have not tested how stable the calibrated mean is under domain shift, although the mean is a much simpler statistic to estimate than the scales used by smoothing.
+Calibration is cheap and robust in our tests (\S\ref{sec:calib}), but we test only two calibration domains.
 Finally, our training-dynamics evidence comes from one training run per model size, all from one model family; whether $\rho_K$ grows the same way under other optimizers, data or architectures is open.
 
 \section{Conclusion}

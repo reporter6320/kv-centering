@@ -1,0 +1,43 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:  50%|█████     | 146/292 [00:00<00:00, 1382.35it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 1426.44it/s]
+EleutherAI/pythia-410m wiki K-tok4+ctr 37.75
+EleutherAI/pythia-410m wiki K-tok4+ctr+sm1 30.015
+EleutherAI/pythia-410m wiki K-tok2+ctr 488.991
+EleutherAI/pythia-410m wiki K-tok2+ctr+sm0.5+rot 206.98
+EleutherAI/pythia-410m code K-tok4+ctr 40.084
+EleutherAI/pythia-410m code K-tok4+ctr+sm1 30.563
+EleutherAI/pythia-410m code K-tok2+ctr 464.089
+EleutherAI/pythia-410m code K-tok2+ctr+sm0.5+rot 205.911
+EleutherAI/pythia-410m wiki512 K-tok4+ctr 37.539
+EleutherAI/pythia-410m wiki512 K-tok4+ctr+sm1 30.411
+EleutherAI/pythia-410m wiki512 K-tok2+ctr 454.466
+EleutherAI/pythia-410m wiki512 K-tok2+ctr+sm0.5+rot 220.541
+EleutherAI/pythia-410m wiki64 K-tok4+ctr 40.017
+EleutherAI/pythia-410m wiki64 K-tok4+ctr+sm1 40.391
+EleutherAI/pythia-410m wiki64 K-tok2+ctr 799.941
+EleutherAI/pythia-410m wiki64 K-tok2+ctr+sm0.5+rot 204.061
+EleutherAI/pythia-410m code relative mean difference 0.1113
+EleutherAI/pythia-410m wiki512 relative mean difference 0.0473
+EleutherAI/pythia-410m wiki64 relative mean difference 0.2962
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  43%|████▎     | 124/290 [00:00<00:00, 1214.85it/s]Loading weights:  88%|████████▊ | 255/290 [00:00<00:00, 1252.57it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1283.43it/s]
+Qwen/Qwen2.5-0.5B wiki K-tok4+ctr 27.622
+Qwen/Qwen2.5-0.5B wiki K-tok4+ctr+sm1 17.006
+Qwen/Qwen2.5-0.5B wiki K-tok2+ctr 476.667
+Qwen/Qwen2.5-0.5B wiki K-tok2+ctr+sm0.5+rot 46.59
+Qwen/Qwen2.5-0.5B code K-tok4+ctr 27.797
+Qwen/Qwen2.5-0.5B code K-tok4+ctr+sm1 16.547
+Qwen/Qwen2.5-0.5B code K-tok2+ctr 358.936
+Qwen/Qwen2.5-0.5B code K-tok2+ctr+sm0.5+rot 46.045
+Qwen/Qwen2.5-0.5B wiki512 K-tok4+ctr 27.161
+Qwen/Qwen2.5-0.5B wiki512 K-tok4+ctr+sm1 16.934
+Qwen/Qwen2.5-0.5B wiki512 K-tok2+ctr 440.399
+Qwen/Qwen2.5-0.5B wiki512 K-tok2+ctr+sm0.5+rot 53.834
+Qwen/Qwen2.5-0.5B wiki64 K-tok4+ctr 22.823
+Qwen/Qwen2.5-0.5B wiki64 K-tok4+ctr+sm1 18.61
+Qwen/Qwen2.5-0.5B wiki64 K-tok2+ctr 461.636
+Qwen/Qwen2.5-0.5B wiki64 K-tok2+ctr+sm0.5+rot 97.39
+Qwen/Qwen2.5-0.5B code relative mean difference 0.197
+Qwen/Qwen2.5-0.5B wiki512 relative mean difference 0.1195
+Qwen/Qwen2.5-0.5B wiki64 relative mean difference 0.4735

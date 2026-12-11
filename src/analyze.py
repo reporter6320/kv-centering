@@ -15,8 +15,8 @@ os.makedirs(FIG, exist_ok=True)
 # Categorical palette (validated: CVD-separated, fixed order). Text stays black.
 C1, C2, C3, C4 = "#257de0", "#f47230", "#00b894", "#f2a600"
 INK, INK2, GRID = "#1a1a1a", "#666666", "#e6e6e6"
-SIZES = ["70m", "160m", "410m", "1b", "1.4b"]
-PARAMS = {"70m": 70e6, "160m": 160e6, "410m": 410e6, "1b": 1.0e9, "1.4b": 1.4e9}
+SIZES = ["70m", "160m", "410m", "1b", "1.4b", "2.8b"]
+PARAMS = {"70m": 70e6, "160m": 160e6, "410m": 410e6, "1b": 1.0e9, "1.4b": 1.4e9, "2.8b": 2.8e9}
 
 plt.rcParams.update({
     "font.family": "serif", "font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
@@ -61,8 +61,8 @@ def fig_dynamics(B, Bs):
     if not B:
         return
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.15))
-    cols = {"70m": C1, "160m": C2, "410m": C3}
-    marks = {"70m": "o", "160m": "s", "410m": "^"}
+    cols = {"70m": C1, "160m": C2, "410m": C3, "1b": C4}
+    marks = {"70m": "o", "160m": "s", "410m": "^", "1b": "D"}
     # (a) key mean-energy fraction
     ax = axes[0]
     for sz in cols:
@@ -73,8 +73,9 @@ def fig_dynamics(B, Bs):
             continue
         x = [max(p[0], 1) for p in pts]
         ax.plot(x, [p[1] for p in pts], color=cols[sz], marker=marks[sz], label=f"{sz} keys")
-        ax.plot(x, [p[2] for p in pts], color=cols[sz], marker=marks[sz], ls=":", mfc="white",
-                label=f"{sz} values")
+        if sz != "1b":  # keep panel (a) readable: 1B values behave like the others
+            ax.plot(x, [p[2] for p in pts], color=cols[sz], marker=marks[sz], ls=":", mfc="white",
+                    label=f"{sz} values")
     ax.set_xscale("log")
     ax.set_xlabel("training step (step 0 plotted at 1)")
     ax.set_ylabel("energy in per-channel mean")
@@ -117,7 +118,7 @@ def fig_layers(As):
     if not As:
         return
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.0), sharey=True)
-    cols = [C1, C2, C3, C4, "#ee7fac"]
+    cols = [C1, C2, C3, C4, "#ee7fac", "#008a17"]
     for i, sz in enumerate(SIZES):
         r = next((r for r in As if size_of(r["model"]) == sz), None)
         if r is None:
@@ -126,7 +127,7 @@ def fig_layers(As):
         x = [(int(k) + 0.5) / L for k in r["layers"]]
         for ax, kv in zip(axes, ("k", "v")):
             ax.plot(x, [d[f"{kv}_meanfrac"] for d in r["layers"].values()], color=cols[i],
-                    marker="os^Dv"[i], label=f"Pythia-{sz}")
+                    marker="os^Dvp"[i], label=f"Pythia-{sz}")
     axes[0].set_title("(a) keys", loc="left", fontsize=8)
     axes[1].set_title("(b) values", loc="left", fontsize=8)
     axes[0].set_ylabel("energy in per-channel mean")
@@ -381,6 +382,57 @@ def table_ratio(B, Bs):
     open(os.path.join(PAP, "tab_ratio.tex"), "w").write(tex)
 
 
+def table_calib():
+    rows = load("calib.jsonl")
+    if not rows:
+        return
+    t = defaultdict(dict)
+    for r in rows:
+        t[(r["model"].split("/")[-1], r["calib"])][r["cfg"]] = r["ppl"]
+    models = [m for m in ("pythia-410m", "Qwen2.5-0.5B") if (m, "wiki") in t]
+    srcs = [("wiki", "wiki 8k"), ("code", "code 8k"),
+            ("wiki512", "wiki 512"), ("wiki64", "wiki 64")]
+    cfgs = [("K-tok4+ctr", "4b, center"), ("K-tok4+ctr+sm1", "4b, center + smooth"),
+            ("K-tok2+ctr", "2b, center"), ("K-tok2+ctr+sm0.5+rot", "2b, center + smooth + rotate")]
+    head = " & ".join(f"\\multicolumn{{{len(srcs)}}}{{c}}{{{m}}}" for m in models)
+    sub = " & ".join(lab for _ in models for _, lab in srcs)
+    out = [f"Keys & {head} \\\\", f" & {sub} \\\\", "\\midrule"]
+    for cfg, lab in cfgs:
+        out.append(lab + " & " + " & ".join(fmt(t[(m, src)].get(cfg)) for m in models for src, _ in srcs) + r" \\")
+    out.append("\\midrule")
+    out.append("rel.\\ distance of mean & " + " & ".join(
+        ("--" if src == "wiki" else f"{t[(m, src)].get('mean_rel_diff', float('nan')):.2f}")
+        for m in models for src, _ in srcs) + r" \\")
+    tex = ("\\begin{tabular}{l" + "r" * (len(models) * len(srcs)) + "}\n\\toprule\n"
+           + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_calib.tex"), "w").write(tex)
+
+
+def table_ctx():
+    rows = load("F_ppl.jsonl")
+    if not rows:
+        return
+    t = defaultdict(dict)
+    for r in rows:
+        t[size_of(r["model"])][r["cfg"]] = r["ppl"]
+    a = ppl_table(load("A_ppl.jsonl"))
+    sizes = [s for s in ("410m", "1.4b", "2.8b") if s in t]
+    cfgs = [("fp", "fp16"), ("K-tok4", "per-token 4b"), ("K-tok4+ctr", "\\quad + center"),
+            ("K-tok4+ctr+sm1", "\\quad + center + smooth"), ("K-tok4+ctr+rot", "\\quad + center + rotate"),
+            ("K-ch4", "per-channel 4b"), ("K-tok2+ctr+sm0.5+rot", "per-token 2b + c.\\,+\\,s.\\,+\\,r."),
+            ("K-ch2", "per-channel 2b")]
+    head = " & ".join(f"\\multicolumn{{2}}{{c}}{{{s.upper()}}}" for s in sizes)
+    out = [f"Pythia & {head} \\\\", "context & " + " & ".join("512 & 2048" for _ in sizes) + r" \\", "\\midrule"]
+    for cfg, lab in cfgs:
+        cells = []
+        for s in sizes:
+            cells += [fmt(a[(s, "main")].get(cfg)), fmt(t[s].get(cfg))]
+        out.append(lab + " & " + " & ".join(cells) + r" \\")
+    tex = ("\\begin{tabular}{l" + "rr" * len(sizes) + "}\n\\toprule\n" + "\n".join(out)
+           + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_ctx.tex"), "w").write(tex)
+
+
 def summary(A, As, B, Bs):
     """Numbers quoted in the text, written to results/summary.json."""
     s = {}
@@ -493,6 +545,8 @@ def sync_paper_figures():
 if __name__ == "__main__":
     A, As, B, Bs, Cp, Cs = (load(f) for f in ("A_ppl.jsonl", "A_stats.jsonl", "B_ppl.jsonl",
                                               "B_stats.jsonl", "C_ppl.jsonl", "C_stats.jsonl"))
+    Dp, Ds = load("D_ppl.jsonl"), load("D_stats.jsonl")
+    B, Bs = B + Dp, Bs + Ds  # Pythia-1B training checkpoints join the training sweep
     fig_dynamics(B, Bs)
     pts = fig_dose(A, As, B, Bs, Cp, Cs)
     table_general(Cp, Cs)
@@ -527,5 +581,7 @@ if __name__ == "__main__":
     if A:
         for k, v in macros(A, As, B, Bs, Cp, Cs).items():
             print(f"  {k} = {v}")
+    table_calib()
+    table_ctx()
     sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))

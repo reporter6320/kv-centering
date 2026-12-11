@@ -94,9 +94,11 @@ def drop_cache(model):
 
     d = os.path.join(HF_HUB_CACHE, "models--" + model.replace("/", "--"))
     shutil.rmtree(d, ignore_errors=True)
+    # newer hub versions keep blobs in a shared folder: remove unreferenced ones too
+    shutil.rmtree(os.path.join(HF_HUB_CACHE, "blobs"), ignore_errors=True)
 
 
-def run(model, rev, configs, out, stats_out):
+def run(model, rev, configs, out, stats_out, dtype=torch.float32):
     done = done_keys(out)
     need = [c for c in configs if (model, rev, c.name()) not in done]
     need_stats = (model, rev, "stats") not in done_keys(stats_out)
@@ -106,7 +108,7 @@ def run(model, rev, configs, out, stats_out):
     tok = AutoTokenizer.from_pretrained(model)
     toks = kvq.load_eval_tokens(tok, N_EVAL, SEQ)
     cal = kvq.load_calib_tokens(tok, N_CAL, SEQ)
-    m = kvq.load_model(model, rev)
+    m = kvq.load_model(model, rev, dtype)
     kvq.calibrate_center(m, cal)
     for c in need:
         t = time.time()
@@ -143,6 +145,32 @@ def sweep_a():
         drop_cache(model)
 
 
+CONFIGS_D = [C(), C("tok", 4), C("tok", 4, center_k=True), C("tok", 2), C("tok", 2, center_k=True),
+             C("tok", 2, center_k=True, smooth_k=0.5, rotate_k=True), C("ch", 4), C("ch", 2)]
+STEPS_D = [512, 1000, 2000, 4000, 8000, 16000, 33000, 66000, 143000]
+
+
+def sweep_d():
+    """Training dynamics of Pythia-1B, the low-offset outlier."""
+    model = "EleutherAI/pythia-1b"
+    for st in STEPS_D:
+        run(model, f"step{st}", CONFIGS_D, f"{RES}/D_ppl.jsonl", f"{RES}/D_stats.jsonl")
+        drop_cache(model)
+
+
+CORE_E = {"fp", "K-tok2", "K-tok3", "K-tok4", "K-tok2+ctr", "K-tok4+ctr", "K-tok4+sm1",
+          "K-tok4+rot", "K-tok4+ctr+sm1", "K-tok2+ctr+sm0.5", "K-tok4+ctr+rot",
+          "K-tok2+ctr+sm0.5+rot", "K-ch2", "K-ch4", "K-ch4+V-tok4", "K-tok4+V-tok4+ctr+sm1"}
+
+
+def sweep_e():
+    """Pythia-2.8B, final checkpoint, bf16 weights (fp32 quantizers and statistics)."""
+    model = "EleutherAI/pythia-2.8b"
+    cfgs = [c for c in CONFIGS_A if c.name() in CORE_E]
+    run(model, "main", cfgs, f"{RES}/A_ppl.jsonl", f"{RES}/A_stats.jsonl", dtype=torch.bfloat16)
+    drop_cache(model)
+
+
 def sweep_c():
     for model in MODELS_C:
         run(model, "main", CONFIGS_C, f"{RES}/C_ppl.jsonl", f"{RES}/C_stats.jsonl")
@@ -165,5 +193,9 @@ if __name__ == "__main__":
             with_retry(sweep_a)
         elif p == "C":
             with_retry(sweep_c)
+        elif p == "D":
+            with_retry(sweep_d)
+        elif p == "E":
+            with_retry(sweep_e)
         else:
             with_retry(sweep_b, p[1:])
