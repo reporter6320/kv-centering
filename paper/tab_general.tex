@@ -1,0 +1,23 @@
+\begin{tabular}{lrrr}
+\toprule
+ & SmolLM2-135M & SmolLM2-360M & Qwen2.5-0.5B \\
+\midrule
+$\rho_K$ & 0.59 & 0.60 & 0.62 \\
+fp16 & 19.7 & 14.8 & 16.0 \\
+\midrule
+per-token 4b & 21.3 & 15.8 & 225.6 \\
+\quad + centering & 20.3 & 15.3 & 27.6 \\
+\quad + center + smooth & 20.5 & 15.5 & 17.0 \\
+per-channel 4b & 19.9 & 15.0 & 16.1 \\
+\midrule
+per-token 3b & 31.6 & 22.5 & 347.4 \\
+\quad + centering & 24.5 & 17.9 & 45.3 \\
+\quad + center + smooth & 23.9 & 18.7 & 21.5 \\
+per-channel 3b & 20.9 & 15.5 & 17.0 \\
+\midrule
+per-token 2b & 633.8 & 1.8k & 2.4k \\
+\quad + centering & 68.6 & 87.3 & 476.7 \\
+\quad + center + smooth & 111.1 & 120.7 & 106.5 \\
+per-channel 2b & 34.0 & 23.0 & 31.9 \\
+\bottomrule
+\end{tabular}

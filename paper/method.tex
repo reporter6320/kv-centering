@@ -39,4 +39,4 @@ By \eqref{eq:shift}, the part of $K$ measured by $\rho_K$ carries no information
 We use the Pythia suite~\cite{biderman2023pythia} (GPT-NeoX architecture, rotary embedding on 25\% of each head's channels, biases on the QKV projection), at five sizes (70M--1.4B) for the final checkpoints and at eleven checkpoints from initialization to step 143k for 70M, 160M and 410M.
 Perplexity is measured on the first $32\times512$ tokens of WikiText-2 test~\cite{merity2017wikitext}, in non-overlapping 512-token windows, in fp32 on CPU.
 Calibration data is disjoint from evaluation data.
-All code runs on a 4-core CPU; the full study takes about six CPU-hours.
+All code runs on a 4-core CPU; the full study takes about eight hours of wall-clock time, 5.1 of them in perplexity evaluation.

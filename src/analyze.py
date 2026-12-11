@@ -80,7 +80,7 @@ def fig_dynamics(B, Bs):
     ax.set_ylabel("energy in per-channel mean")
     ax.set_ylim(0, 1.02)
     ax.set_title("(a) offset share of K/V energy", loc="left", fontsize=8)
-    ax.legend(fontsize=6, ncol=1, loc="center right")
+    ax.legend(fontsize=5.5, ncol=1, loc="upper left", handlelength=2.2)
     # (b,c) ppl ratio for K-tok4 naive vs centred+smoothed vs per-channel
     t = ppl_table(B)
     for ax, sz in zip(axes[1:], ["160m", "410m"]):
@@ -98,6 +98,10 @@ def fig_dynamics(B, Bs):
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.axhline(1, color=INK2, lw=0.8)
+        from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5)))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
         ax.set_xlabel("training step")
         ax.set_ylabel("PPL / PPL$_{fp}$ (4-bit keys)")
         ax.set_title(f"({'bc'[['160m', '410m'].index(sz)]}) Pythia-{sz}", loc="left", fontsize=8)
@@ -191,7 +195,7 @@ def fig_dose(A, As, B, Bs, Cp, Cs):
                         r["model"].split("/")[-1]))
     if not pts:
         return
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fig, ax = plt.subplots(figsize=(3.4, 3.0))
     style = {"Pythia (training)": (C1, "o"), "Pythia (final)": (C2, "s"),
              "SmolLM2 / Qwen2.5": (C3, "D")}
     for fam, (col, mk) in style.items():
@@ -202,11 +206,16 @@ def fig_dose(A, As, B, Bs, Cp, Cs):
                    edgecolor="white", linewidth=0.6, zorder=3, label=f"{fam}: per-token")
         ax.scatter([p[0] for p in q], [p[2] for p in q], facecolor="white", edgecolor=col,
                    marker=mk, s=16, linewidth=1.0, zorder=3, label=f"{fam}: + ctr + smooth")
+    for p in pts:
+        if p[4] in ("Qwen2.5-0.5B", "pythia-1.4b") and p[3] != "Pythia (training)":
+            ax.annotate(p[4].replace("pythia", "Pythia"), (p[0], p[1]), textcoords="offset points",
+                        xytext=(6, -2), ha="left", fontsize=6, color=INK)
     ax.set_yscale("log")
     ax.axhline(1, color=INK2, lw=0.8)
     ax.set_xlabel(r"key offset share $\rho_K$ (mean over layers)")
     ax.set_ylabel("PPL / PPL$_{fp}$, 4-bit keys")
-    ax.legend(fontsize=5.5, loc="upper left")
+    ax.legend(fontsize=5.5, loc="upper center", bbox_to_anchor=(0.45, -0.22), ncol=2,
+              columnspacing=0.8, handletextpad=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "dose.pdf"))
     fig.savefig(os.path.join(FIG, "dose.png"), dpi=200)
@@ -471,6 +480,16 @@ def macros(A, As, B, Bs, Cp, Cs):
     return M
 
 
+def sync_paper_figures():
+    """Copy figure PDFs into paper/figures so the LaTeX folder is self-contained."""
+    import shutil
+    dst = os.path.join(PAP, "figures")
+    os.makedirs(dst, exist_ok=True)
+    for f in os.listdir(FIG):
+        if f.endswith(".pdf"):
+            shutil.copy(os.path.join(FIG, f), dst)
+
+
 if __name__ == "__main__":
     A, As, B, Bs, Cp, Cs = (load(f) for f in ("A_ppl.jsonl", "A_stats.jsonl", "B_ppl.jsonl",
                                               "B_stats.jsonl", "C_ppl.jsonl", "C_stats.jsonl"))
@@ -508,4 +527,5 @@ if __name__ == "__main__":
     if A:
         for k, v in macros(A, As, B, Bs, Cp, Cs).items():
             print(f"  {k} = {v}")
+    sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))

@@ -1,7 +1,7 @@
 \section{Additional results}
 
 \subsection{Values and joint key--value quantization}
-\begin{table}[h]
+\begin{table}[H]
   \centering
   \small
   \caption{\textbf{Value and joint KV quantization}, Pythia final checkpoints, WikiText-2 perplexity. ``K center + smooth'' applies key centering and smoothing ($\alpha{=}1$); ``center + rotate'' applies key centering and Hadamard rotation.}
@@ -11,7 +11,7 @@
 
 \subsection{The max/median outlier ratio over training}
 \label{app:ratio}
-\begin{table}[h]
+\begin{table}[H]
   \centering
   \small
   \caption{\textbf{Two outlier statistics over training}, Pythia-70M (mean over layers), next to the perplexity ratio of naive 4-bit per-token keys. The max/median channel ratio peaks early and then falls while quantization damage grows by an order of magnitude; the offset share $\rho_K$ grows monotonically with it.}

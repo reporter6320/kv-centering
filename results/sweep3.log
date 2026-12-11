@@ -362,3 +362,272 @@ EleutherAI/pythia-410m step143000 V-tok2                               25.413
 == EleutherAI/pythia-410m step143000 done in 380s
 [transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
 Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:   0%|          | 1/272 [00:03<15:25,  3.42s/it]Loading weights:   6%|▌         | 16/272 [00:03<00:45,  5.65it/s]Loading weights:  26%|██▋       | 72/272 [00:03<00:06, 31.63it/s]Loading weights:  33%|███▎      | 89/272 [00:04<00:05, 35.45it/s]Loading weights:  37%|███▋      | 101/272 [00:04<00:04, 39.44it/s]Loading weights:  41%|████      | 111/272 [00:04<00:04, 38.80it/s]Loading weights:  44%|████▍     | 119/272 [00:04<00:03, 42.51it/s]Loading weights:  47%|████▋     | 127/272 [00:05<00:03, 39.13it/s]Loading weights:  49%|████▉     | 134/272 [00:05<00:03, 36.44it/s]Loading weights:  51%|█████▏    | 140/272 [00:05<00:04, 28.81it/s]Loading weights:  56%|█████▌    | 152/272 [00:05<00:03, 38.87it/s]Loading weights:  58%|█████▊    | 158/272 [00:06<00:03, 32.17it/s]Loading weights:  63%|██████▎   | 171/272 [00:06<00:02, 37.68it/s]Loading weights:  68%|██████▊   | 184/272 [00:06<00:02, 36.59it/s]Loading weights:  71%|███████   | 193/272 [00:06<00:01, 40.07it/s]Loading weights:  73%|███████▎  | 199/272 [00:07<00:02, 35.78it/s]Loading weights:  76%|███████▌  | 207/272 [00:07<00:02, 31.43it/s]Loading weights:  79%|███████▉  | 215/272 [00:07<00:02, 27.60it/s]Loading weights:  81%|████████  | 220/272 [00:08<00:01, 30.18it/s]Loading weights:  82%|████████▏ | 224/272 [00:08<00:01, 28.46it/s]Loading weights:  86%|████████▋ | 235/272 [00:08<00:00, 37.74it/s]Loading weights:  88%|████████▊ | 240/272 [00:08<00:00, 37.37it/s]Loading weights:  90%|█████████ | 245/272 [00:08<00:01, 26.15it/s]Loading weights:  92%|█████████▏| 249/272 [00:09<00:00, 26.06it/s]Loading weights:  94%|█████████▍| 255/272 [00:09<00:00, 30.55it/s]Loading weights:  96%|█████████▌| 261/272 [00:09<00:00, 31.51it/s]Loading weights: 100%|██████████| 272/272 [00:09<00:00, 29.11it/s]
+HuggingFaceTB/SmolLM2-135M main fp                                   19.713
+HuggingFaceTB/SmolLM2-135M main K-tok2                              633.771
+HuggingFaceTB/SmolLM2-135M main K-tok3                               31.579
+HuggingFaceTB/SmolLM2-135M main K-tok4                               21.291
+HuggingFaceTB/SmolLM2-135M main K-tok2+ctr                           68.554
+HuggingFaceTB/SmolLM2-135M main K-tok3+ctr                           24.548
+HuggingFaceTB/SmolLM2-135M main K-tok4+ctr                           20.319
+HuggingFaceTB/SmolLM2-135M main K-tok4+sm1                           23.502
+HuggingFaceTB/SmolLM2-135M main K-tok2+ctr+sm1                      111.080
+HuggingFaceTB/SmolLM2-135M main K-tok3+ctr+sm1                       23.917
+HuggingFaceTB/SmolLM2-135M main K-tok4+ctr+sm1                       20.474
+HuggingFaceTB/SmolLM2-135M main K-ch2                                33.966
+HuggingFaceTB/SmolLM2-135M main K-ch3                                20.906
+HuggingFaceTB/SmolLM2-135M main K-ch4                                19.899
+HuggingFaceTB/SmolLM2-135M main V-tok2                               24.620
+HuggingFaceTB/SmolLM2-135M main V-tok4                               19.893
+HuggingFaceTB/SmolLM2-135M main V-tok4+vctr                          20.089
+HuggingFaceTB/SmolLM2-135M main K-tok2+rot                           79.986
+HuggingFaceTB/SmolLM2-135M main K-tok3+rot                           23.257
+HuggingFaceTB/SmolLM2-135M main K-tok4+rot                           20.367
+HuggingFaceTB/SmolLM2-135M main K-tok2+ctr+rot                       40.317
+HuggingFaceTB/SmolLM2-135M main K-tok3+ctr+rot                       21.437
+HuggingFaceTB/SmolLM2-135M main K-tok4+ctr+rot                       19.950
+HuggingFaceTB/SmolLM2-135M main K-tok2+ctr+sm0.5+rot                 42.260
+HuggingFaceTB/SmolLM2-135M main K-tok3+ctr+sm0.5+rot                 21.365
+HuggingFaceTB/SmolLM2-135M main K-tok4+ctr+sm0.5+rot                 19.885
+HuggingFaceTB/SmolLM2-135M main K-tok2+ctr+sm0.5                     55.081
+HuggingFaceTB/SmolLM2-135M main K-tok3+ctr+sm0.5                     22.151
+HuggingFaceTB/SmolLM2-135M main K-tok4+ctr+sm0.5                     20.292
+== HuggingFaceTB/SmolLM2-135M main done in 430s
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  50%|█████     | 146/290 [00:00<00:00, 1383.93it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1559.54it/s]
+HuggingFaceTB/SmolLM2-360M main fp                                   14.812
+HuggingFaceTB/SmolLM2-360M main K-tok2                             1805.476
+HuggingFaceTB/SmolLM2-360M main K-tok3                               22.530
+HuggingFaceTB/SmolLM2-360M main K-tok4                               15.800
+HuggingFaceTB/SmolLM2-360M main K-tok2+ctr                           87.346
+HuggingFaceTB/SmolLM2-360M main K-tok3+ctr                           17.929
+HuggingFaceTB/SmolLM2-360M main K-tok4+ctr                           15.318
+HuggingFaceTB/SmolLM2-360M main K-tok4+sm1                           17.592
+HuggingFaceTB/SmolLM2-360M main K-tok2+ctr+sm1                      120.659
+HuggingFaceTB/SmolLM2-360M main K-tok3+ctr+sm1                       18.742
+HuggingFaceTB/SmolLM2-360M main K-tok4+ctr+sm1                       15.544
+HuggingFaceTB/SmolLM2-360M main K-ch2                                23.035
+HuggingFaceTB/SmolLM2-360M main K-ch3                                15.538
+HuggingFaceTB/SmolLM2-360M main K-ch4                                14.967
+HuggingFaceTB/SmolLM2-360M main V-tok2                               17.532
+HuggingFaceTB/SmolLM2-360M main V-tok4                               14.904
+HuggingFaceTB/SmolLM2-360M main V-tok4+vctr                          15.017
+HuggingFaceTB/SmolLM2-360M main K-tok2+rot                           59.986
+HuggingFaceTB/SmolLM2-360M main K-tok3+rot                           17.196
+HuggingFaceTB/SmolLM2-360M main K-tok4+rot                           15.209
+HuggingFaceTB/SmolLM2-360M main K-tok2+ctr+rot                       33.665
+HuggingFaceTB/SmolLM2-360M main K-tok3+ctr+rot                       16.196
+HuggingFaceTB/SmolLM2-360M main K-tok4+ctr+rot                       15.104
+HuggingFaceTB/SmolLM2-360M main K-tok2+ctr+sm0.5+rot                 30.103
+HuggingFaceTB/SmolLM2-360M main K-tok3+ctr+sm0.5+rot                 16.060
+HuggingFaceTB/SmolLM2-360M main K-tok4+ctr+sm0.5+rot                 14.989
+HuggingFaceTB/SmolLM2-360M main K-tok2+ctr+sm0.5                     50.548
+HuggingFaceTB/SmolLM2-360M main K-tok3+ctr+sm0.5                     17.132
+HuggingFaceTB/SmolLM2-360M main K-tok4+ctr+sm0.5                     15.292
+== HuggingFaceTB/SmolLM2-360M main done in 1103s
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:39,  7.32it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1339.53it/s]
+Qwen/Qwen2.5-0.5B main fp                                   15.986
+Qwen/Qwen2.5-0.5B main K-tok2                             2400.664
+Qwen/Qwen2.5-0.5B main K-tok3                              347.428
+Qwen/Qwen2.5-0.5B main K-tok4                              225.551
+Qwen/Qwen2.5-0.5B main K-tok2+ctr                          476.667
+Qwen/Qwen2.5-0.5B main K-tok3+ctr                           45.348
+Qwen/Qwen2.5-0.5B main K-tok4+ctr                           27.622
+Qwen/Qwen2.5-0.5B main K-tok4+sm1                           76.097
+Qwen/Qwen2.5-0.5B main K-tok2+ctr+sm1                      106.529
+Qwen/Qwen2.5-0.5B main K-tok3+ctr+sm1                       21.482
+Qwen/Qwen2.5-0.5B main K-tok4+ctr+sm1                       17.006
+Qwen/Qwen2.5-0.5B main K-ch2                                31.851
+Qwen/Qwen2.5-0.5B main K-ch3                                17.012
+Qwen/Qwen2.5-0.5B main K-ch4                                16.117
+Qwen/Qwen2.5-0.5B main V-tok2                               21.253
+Qwen/Qwen2.5-0.5B main V-tok4                               16.096
+Qwen/Qwen2.5-0.5B main V-tok4+vctr                          16.164
+Qwen/Qwen2.5-0.5B main K-tok2+rot                         2316.454
+Qwen/Qwen2.5-0.5B main K-tok3+rot                          418.839
+Qwen/Qwen2.5-0.5B main K-tok4+rot                          145.353
+Qwen/Qwen2.5-0.5B main K-tok2+ctr+rot                      352.597
+Qwen/Qwen2.5-0.5B main K-tok3+ctr+rot                       47.902
+Qwen/Qwen2.5-0.5B main K-tok4+ctr+rot                       21.776
+Qwen/Qwen2.5-0.5B main K-tok2+ctr+sm0.5+rot                 46.590
+Qwen/Qwen2.5-0.5B main K-tok3+ctr+sm0.5+rot                 18.489
+Qwen/Qwen2.5-0.5B main K-tok4+ctr+sm0.5+rot                 16.305
+Qwen/Qwen2.5-0.5B main K-tok2+ctr+sm0.5                     96.925
+Qwen/Qwen2.5-0.5B main K-tok3+ctr+sm0.5                     19.150
+Qwen/Qwen2.5-0.5B main K-tok4+ctr+sm0.5                     16.585
+== Qwen/Qwen2.5-0.5B main done in 1495s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   1%|          | 1/148 [00:00<00:53,  2.74it/s]Loading weights:  81%|████████  | 120/148 [00:00<00:00, 325.09it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 289.45it/s]
+EleutherAI/pythia-160m L 0 rho=0.599 pred=0.66 meas4=0.80 meas2=0.64
+EleutherAI/pythia-160m L 1 rho=0.755 pred=1.02 meas4=0.81 meas2=0.80
+EleutherAI/pythia-160m L 2 rho=0.740 pred=0.97 meas4=0.84 meas2=0.84
+EleutherAI/pythia-160m L 3 rho=0.892 pred=1.61 meas4=1.15 meas2=1.06
+EleutherAI/pythia-160m L 4 rho=0.985 pred=3.04 meas4=2.20 meas2=2.22
+EleutherAI/pythia-160m L 5 rho=0.988 pred=3.18 meas4=2.72 meas2=2.76
+EleutherAI/pythia-160m L 6 rho=0.981 pred=2.88 meas4=2.36 meas2=2.40
+EleutherAI/pythia-160m L 7 rho=0.973 pred=2.61 meas4=1.54 meas2=1.55
+EleutherAI/pythia-160m L 8 rho=0.993 pred=3.62 meas4=2.46 meas2=2.44
+EleutherAI/pythia-160m L 9 rho=0.992 pred=3.53 meas4=2.33 meas2=2.34
+EleutherAI/pythia-160m L10 rho=0.992 pred=3.45 meas4=2.06 meas2=1.78
+EleutherAI/pythia-160m L11 rho=0.964 pred=2.40 meas4=0.98 meas2=0.64
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<02:42,  1.79it/s]Loading weights:  34%|███▎      | 98/292 [00:00<00:01, 184.44it/s]Loading weights:  48%|████▊     | 140/292 [00:00<00:00, 219.97it/s]Loading weights:  61%|██████    | 178/292 [00:00<00:00, 246.25it/s]Loading weights:  73%|███████▎  | 214/292 [00:01<00:00, 250.82it/s]Loading weights:  85%|████████▍ | 247/292 [00:01<00:00, 264.44it/s]Loading weights:  96%|█████████▌| 279/292 [00:01<00:00, 259.72it/s]Loading weights: 100%|██████████| 292/292 [00:01<00:00, 218.33it/s]
+EleutherAI/pythia-410m L 0 rho=0.511 pred=0.52 meas4=0.72 meas2=0.70
+EleutherAI/pythia-410m L 1 rho=0.462 pred=0.45 meas4=0.65 meas2=0.49
+EleutherAI/pythia-410m L 2 rho=0.486 pred=0.48 meas4=0.66 meas2=0.58
+EleutherAI/pythia-410m L 3 rho=0.475 pred=0.47 meas4=0.62 meas2=0.47
+EleutherAI/pythia-410m L 4 rho=0.510 pred=0.51 meas4=0.75 meas2=0.51
+EleutherAI/pythia-410m L 5 rho=0.575 pred=0.62 meas4=0.73 meas2=0.43
+EleutherAI/pythia-410m L 6 rho=0.615 pred=0.69 meas4=0.88 meas2=0.81
+EleutherAI/pythia-410m L 7 rho=0.706 pred=0.88 meas4=1.02 meas2=1.01
+EleutherAI/pythia-410m L 8 rho=0.761 pred=1.03 meas4=1.06 meas2=0.98
+EleutherAI/pythia-410m L 9 rho=0.712 pred=0.90 meas4=0.99 meas2=0.95
+EleutherAI/pythia-410m L10 rho=0.917 pred=1.79 meas4=1.51 meas2=1.53
+EleutherAI/pythia-410m L11 rho=0.919 pred=1.81 meas4=1.49 meas2=1.53
+EleutherAI/pythia-410m L12 rho=0.919 pred=1.81 meas4=1.48 meas2=1.47
+EleutherAI/pythia-410m L13 rho=0.936 pred=1.98 meas4=1.53 meas2=1.56
+EleutherAI/pythia-410m L14 rho=0.961 pred=2.35 meas4=1.87 meas2=1.90
+EleutherAI/pythia-410m L15 rho=0.956 pred=2.25 meas4=1.66 meas2=1.72
+EleutherAI/pythia-410m L16 rho=0.929 pred=1.90 meas4=1.75 meas2=1.76
+EleutherAI/pythia-410m L17 rho=0.961 pred=2.34 meas4=1.73 meas2=1.83
+EleutherAI/pythia-410m L18 rho=0.983 pred=2.92 meas4=2.29 meas2=2.35
+EleutherAI/pythia-410m L19 rho=0.983 pred=2.94 meas4=2.30 meas2=2.41
+EleutherAI/pythia-410m L20 rho=0.989 pred=3.24 meas4=2.38 meas2=2.54
+EleutherAI/pythia-410m L21 rho=0.987 pred=3.11 meas4=2.10 meas2=2.21
+EleutherAI/pythia-410m L22 rho=0.979 pred=2.79 meas4=1.62 meas2=1.59
+EleutherAI/pythia-410m L23 rho=0.975 pred=2.66 meas4=1.38 meas2=1.15
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:01<03:57,  1.22s/it]Loading weights:  26%|██▌       | 50/196 [00:01<00:02, 50.62it/s]Loading weights:  37%|███▋      | 73/196 [00:01<00:02, 60.99it/s]Loading weights:  46%|████▌     | 90/196 [00:01<00:01, 64.50it/s]Loading weights:  53%|█████▎    | 103/196 [00:01<00:01, 70.61it/s]Loading weights:  59%|█████▊    | 115/196 [00:02<00:01, 72.60it/s]Loading weights:  64%|██████▍   | 126/196 [00:02<00:01, 69.20it/s]Loading weights:  69%|██████▉   | 135/196 [00:02<00:00, 66.06it/s]Loading weights:  73%|███████▎  | 144/196 [00:02<00:00, 68.15it/s]Loading weights:  80%|███████▉  | 156/196 [00:02<00:00, 71.43it/s]Loading weights:  86%|████████▌ | 168/196 [00:02<00:00, 78.28it/s]Loading weights:  92%|█████████▏| 180/196 [00:03<00:00, 73.27it/s]Loading weights:  98%|█████████▊| 192/196 [00:03<00:00, 78.18it/s]Loading weights: 100%|██████████| 196/196 [00:03<00:00, 61.77it/s]
+EleutherAI/pythia-1b L 0 rho=0.427 pred=0.40 meas4=0.63 meas2=0.65
+EleutherAI/pythia-1b L 1 rho=0.617 pred=0.69 meas4=0.74 meas2=0.73
+EleutherAI/pythia-1b L 2 rho=0.552 pred=0.58 meas4=0.61 meas2=0.62
+EleutherAI/pythia-1b L 3 rho=0.481 pred=0.47 meas4=0.46 meas2=0.41
+EleutherAI/pythia-1b L 4 rho=0.517 pred=0.52 meas4=0.66 meas2=0.61
+EleutherAI/pythia-1b L 5 rho=0.472 pred=0.46 meas4=0.69 meas2=0.66
+EleutherAI/pythia-1b L 6 rho=0.512 pred=0.52 meas4=0.67 meas2=0.70
+EleutherAI/pythia-1b L 7 rho=0.575 pred=0.62 meas4=0.69 meas2=0.57
+EleutherAI/pythia-1b L 8 rho=0.518 pred=0.53 meas4=0.74 meas2=0.71
+EleutherAI/pythia-1b L 9 rho=0.511 pred=0.52 meas4=0.75 meas2=0.71
+EleutherAI/pythia-1b L10 rho=0.435 pred=0.41 meas4=0.62 meas2=0.58
+EleutherAI/pythia-1b L11 rho=0.407 pred=0.38 meas4=0.67 meas2=0.62
+EleutherAI/pythia-1b L12 rho=0.440 pred=0.42 meas4=0.77 meas2=0.75
+EleutherAI/pythia-1b L13 rho=0.452 pred=0.43 meas4=0.78 meas2=0.84
+EleutherAI/pythia-1b L14 rho=0.477 pred=0.47 meas4=0.84 meas2=0.73
+EleutherAI/pythia-1b L15 rho=0.462 pred=0.45 meas4=0.82 meas2=0.80
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 1944.40it/s]
+EleutherAI/pythia-160m L 0 rho=0.371 pred=0.33 meas4=0.55 meas2=0.52
+EleutherAI/pythia-160m L 1 rho=0.526 pred=0.54 meas4=0.73 meas2=0.50
+EleutherAI/pythia-160m L 2 rho=0.511 pred=0.52 meas4=0.75 meas2=0.49
+EleutherAI/pythia-160m L 3 rho=0.585 pred=0.63 meas4=0.62 meas2=0.45
+EleutherAI/pythia-160m L 4 rho=0.635 pred=0.73 meas4=0.82 meas2=0.71
+EleutherAI/pythia-160m L 5 rho=0.643 pred=0.74 meas4=0.72 meas2=0.69
+EleutherAI/pythia-160m L 6 rho=0.722 pred=0.92 meas4=0.72 meas2=0.72
+EleutherAI/pythia-160m L 7 rho=0.788 pred=1.12 meas4=0.86 meas2=0.87
+EleutherAI/pythia-160m L 8 rho=0.879 pred=1.52 meas4=1.18 meas2=1.24
+EleutherAI/pythia-160m L 9 rho=0.888 pred=1.58 meas4=1.10 meas2=1.16
+EleutherAI/pythia-160m L10 rho=0.932 pred=1.94 meas4=1.29 meas2=1.34
+EleutherAI/pythia-160m L11 rho=0.855 pred=1.39 meas4=1.03 meas2=1.09
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2281.09it/s]
+EleutherAI/pythia-160m L 0 rho=0.455 pred=0.44 meas4=0.61 meas2=0.58
+EleutherAI/pythia-160m L 1 rho=0.518 pred=0.53 meas4=0.59 meas2=0.41
+EleutherAI/pythia-160m L 2 rho=0.512 pred=0.52 meas4=0.53 meas2=0.35
+EleutherAI/pythia-160m L 3 rho=0.616 pred=0.69 meas4=0.61 meas2=0.35
+EleutherAI/pythia-160m L 4 rho=0.845 pred=1.34 meas4=1.10 meas2=1.08
+EleutherAI/pythia-160m L 5 rho=0.813 pred=1.21 meas4=0.96 meas2=0.96
+EleutherAI/pythia-160m L 6 rho=0.793 pred=1.14 meas4=0.85 meas2=0.83
+EleutherAI/pythia-160m L 7 rho=0.914 pred=1.77 meas4=1.21 meas2=1.24
+EleutherAI/pythia-160m L 8 rho=0.950 pred=2.16 meas4=1.60 meas2=1.72
+EleutherAI/pythia-160m L 9 rho=0.952 pred=2.19 meas4=1.53 meas2=1.63
+EleutherAI/pythia-160m L10 rho=0.971 pred=2.56 meas4=1.68 meas2=1.82
+EleutherAI/pythia-160m L11 rho=0.960 pred=2.33 meas4=1.31 meas2=1.35
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  46%|████▌     | 125/272 [00:00<00:00, 1232.87it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1352.35it/s]
+HuggingFaceTB/SmolLM2-135M L 0 rho=0.497 pred=0.50 meas4=0.67 meas2=0.64
+HuggingFaceTB/SmolLM2-135M L 1 rho=0.666 pred=0.79 meas4=1.11 meas2=1.12
+HuggingFaceTB/SmolLM2-135M L 2 rho=0.566 pred=0.60 meas4=1.01 meas2=0.87
+HuggingFaceTB/SmolLM2-135M L 3 rho=0.532 pred=0.55 meas4=0.95 meas2=0.87
+HuggingFaceTB/SmolLM2-135M L 4 rho=0.548 pred=0.57 meas4=1.02 meas2=0.99
+HuggingFaceTB/SmolLM2-135M L 5 rho=0.494 pred=0.49 meas4=0.90 meas2=0.86
+HuggingFaceTB/SmolLM2-135M L 6 rho=0.622 pred=0.70 meas4=1.04 meas2=1.02
+HuggingFaceTB/SmolLM2-135M L 7 rho=0.511 pred=0.52 meas4=0.84 meas2=0.86
+HuggingFaceTB/SmolLM2-135M L 8 rho=0.459 pred=0.44 meas4=0.83 meas2=0.81
+HuggingFaceTB/SmolLM2-135M L 9 rho=0.584 pred=0.63 meas4=1.09 meas2=1.06
+HuggingFaceTB/SmolLM2-135M L10 rho=0.652 pred=0.76 meas4=1.28 meas2=1.22
+HuggingFaceTB/SmolLM2-135M L11 rho=0.720 pred=0.92 meas4=1.09 meas2=0.94
+HuggingFaceTB/SmolLM2-135M L12 rho=0.610 pred=0.68 meas4=1.28 meas2=1.24
+HuggingFaceTB/SmolLM2-135M L13 rho=0.558 pred=0.59 meas4=1.02 meas2=0.94
+HuggingFaceTB/SmolLM2-135M L14 rho=0.553 pred=0.58 meas4=1.02 meas2=0.92
+HuggingFaceTB/SmolLM2-135M L15 rho=0.614 pred=0.69 meas4=1.08 meas2=1.04
+HuggingFaceTB/SmolLM2-135M L16 rho=0.592 pred=0.65 meas4=1.06 meas2=1.09
+HuggingFaceTB/SmolLM2-135M L17 rho=0.553 pred=0.58 meas4=0.89 meas2=0.79
+HuggingFaceTB/SmolLM2-135M L18 rho=0.526 pred=0.54 meas4=0.77 meas2=0.79
+HuggingFaceTB/SmolLM2-135M L19 rho=0.653 pred=0.76 meas4=1.27 meas2=1.20
+HuggingFaceTB/SmolLM2-135M L20 rho=0.590 pred=0.64 meas4=0.84 meas2=0.76
+HuggingFaceTB/SmolLM2-135M L21 rho=0.623 pred=0.70 meas4=0.97 meas2=0.89
+HuggingFaceTB/SmolLM2-135M L22 rho=0.627 pred=0.71 meas4=1.27 meas2=1.13
+HuggingFaceTB/SmolLM2-135M L23 rho=0.628 pred=0.71 meas4=1.00 meas2=0.89
+HuggingFaceTB/SmolLM2-135M L24 rho=0.612 pred=0.68 meas4=0.92 meas2=0.86
+HuggingFaceTB/SmolLM2-135M L25 rho=0.630 pred=0.72 meas4=1.25 meas2=1.25
+HuggingFaceTB/SmolLM2-135M L26 rho=0.611 pred=0.68 meas4=1.21 meas2=1.19
+HuggingFaceTB/SmolLM2-135M L27 rho=0.641 pred=0.74 meas4=1.28 meas2=1.33
+HuggingFaceTB/SmolLM2-135M L28 rho=0.639 pred=0.74 meas4=1.29 meas2=1.24
+HuggingFaceTB/SmolLM2-135M L29 rho=0.637 pred=0.73 meas4=1.23 meas2=1.17
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (304986 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 93/290 [00:00<00:00, 875.16it/s]Loading weights:  66%|██████▌   | 192/290 [00:00<00:00, 930.47it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 959.18it/s]
+HuggingFaceTB/SmolLM2-360M L 0 rho=0.397 pred=0.37 meas4=0.38 meas2=0.35
+HuggingFaceTB/SmolLM2-360M L 1 rho=0.615 pred=0.69 meas4=1.00 meas2=0.98
+HuggingFaceTB/SmolLM2-360M L 2 rho=0.686 pred=0.83 meas4=1.23 meas2=1.25
+HuggingFaceTB/SmolLM2-360M L 3 rho=0.553 pred=0.58 meas4=0.79 meas2=0.76
+HuggingFaceTB/SmolLM2-360M L 4 rho=0.583 pred=0.63 meas4=0.99 meas2=0.87
+HuggingFaceTB/SmolLM2-360M L 5 rho=0.594 pred=0.65 meas4=1.06 meas2=1.04
+HuggingFaceTB/SmolLM2-360M L 6 rho=0.622 pred=0.70 meas4=1.23 meas2=1.26
+HuggingFaceTB/SmolLM2-360M L 7 rho=0.661 pred=0.78 meas4=1.27 meas2=1.32
+HuggingFaceTB/SmolLM2-360M L 8 rho=0.631 pred=0.72 meas4=1.25 meas2=1.23
+HuggingFaceTB/SmolLM2-360M L 9 rho=0.511 pred=0.52 meas4=0.78 meas2=0.75
+HuggingFaceTB/SmolLM2-360M L10 rho=0.559 pred=0.59 meas4=0.92 meas2=0.87
+HuggingFaceTB/SmolLM2-360M L11 rho=0.615 pred=0.69 meas4=1.19 meas2=1.16
+HuggingFaceTB/SmolLM2-360M L12 rho=0.614 pred=0.69 meas4=1.12 meas2=1.13
+HuggingFaceTB/SmolLM2-360M L13 rho=0.562 pred=0.60 meas4=1.03 meas2=1.04
+HuggingFaceTB/SmolLM2-360M L14 rho=0.572 pred=0.61 meas4=1.00 meas2=0.95
+HuggingFaceTB/SmolLM2-360M L15 rho=0.635 pred=0.73 meas4=1.21 meas2=1.12
+HuggingFaceTB/SmolLM2-360M L16 rho=0.636 pred=0.73 meas4=1.24 meas2=1.24
+HuggingFaceTB/SmolLM2-360M L17 rho=0.558 pred=0.59 meas4=0.93 meas2=0.99
+HuggingFaceTB/SmolLM2-360M L18 rho=0.554 pred=0.58 meas4=0.91 meas2=0.91
+HuggingFaceTB/SmolLM2-360M L19 rho=0.615 pred=0.69 meas4=1.14 meas2=1.03
+HuggingFaceTB/SmolLM2-360M L20 rho=0.616 pred=0.69 meas4=0.93 meas2=0.85
+HuggingFaceTB/SmolLM2-360M L21 rho=0.629 pred=0.71 meas4=1.15 meas2=1.09
+HuggingFaceTB/SmolLM2-360M L22 rho=0.626 pred=0.71 meas4=1.20 meas2=1.21
+HuggingFaceTB/SmolLM2-360M L23 rho=0.631 pred=0.72 meas4=1.16 meas2=1.05
+HuggingFaceTB/SmolLM2-360M L24 rho=0.607 pred=0.67 meas4=0.98 meas2=0.91
+HuggingFaceTB/SmolLM2-360M L25 rho=0.613 pred=0.69 meas4=1.11 meas2=1.00
+HuggingFaceTB/SmolLM2-360M L26 rho=0.641 pred=0.74 meas4=1.04 meas2=1.00
+HuggingFaceTB/SmolLM2-360M L27 rho=0.640 pred=0.74 meas4=1.04 meas2=1.05
+HuggingFaceTB/SmolLM2-360M L28 rho=0.647 pred=0.75 meas4=1.03 meas2=1.04
+HuggingFaceTB/SmolLM2-360M L29 rho=0.658 pred=0.77 meas4=1.21 meas2=1.09
+HuggingFaceTB/SmolLM2-360M L30 rho=0.717 pred=0.91 meas4=1.58 meas2=1.58
+HuggingFaceTB/SmolLM2-360M L31 rho=0.618 pred=0.69 meas4=1.21 meas2=1.20
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:21,  3.54it/s]Loading weights:  68%|██████▊   | 196/290 [00:00<00:00, 650.05it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 514.53it/s]
+Qwen/Qwen2.5-0.5B L 0 rho=0.965 pred=2.41 meas4=2.18 meas2=2.76
+Qwen/Qwen2.5-0.5B L 1 rho=0.993 pred=3.57 meas4=4.61 meas2=3.79
+Qwen/Qwen2.5-0.5B L 2 rho=0.978 pred=2.75 meas4=3.09 meas2=2.93
+Qwen/Qwen2.5-0.5B L 3 rho=0.754 pred=1.01 meas4=1.64 meas2=1.48
+Qwen/Qwen2.5-0.5B L 4 rho=0.770 pred=1.06 meas4=1.63 meas2=1.56
+Qwen/Qwen2.5-0.5B L 5 rho=0.530 pred=0.54 meas4=0.85 meas2=0.84
+Qwen/Qwen2.5-0.5B L 6 rho=0.442 pred=0.42 meas4=0.53 meas2=0.49
+Qwen/Qwen2.5-0.5B L 7 rho=0.411 pred=0.38 meas4=0.67 meas2=0.57
+Qwen/Qwen2.5-0.5B L 8 rho=0.996 pred=3.90 meas4=4.25 meas2=3.46
+Qwen/Qwen2.5-0.5B L 9 rho=0.422 pred=0.40 meas4=0.52 meas2=0.43
+Qwen/Qwen2.5-0.5B L10 rho=0.590 pred=0.64 meas4=0.98 meas2=0.92
+Qwen/Qwen2.5-0.5B L11 rho=0.357 pred=0.32 meas4=0.25 meas2=0.24
+Qwen/Qwen2.5-0.5B L12 rho=0.566 pred=0.60 meas4=0.81 meas2=0.78
+Qwen/Qwen2.5-0.5B L13 rho=0.489 pred=0.48 meas4=0.52 meas2=0.54
+Qwen/Qwen2.5-0.5B L14 rho=0.627 pred=0.71 meas4=1.08 meas2=0.99
+Qwen/Qwen2.5-0.5B L15 rho=0.547 pred=0.57 meas4=0.76 meas2=0.73
+Qwen/Qwen2.5-0.5B L16 rho=0.422 pred=0.39 meas4=0.27 meas2=0.28
+Qwen/Qwen2.5-0.5B L17 rho=0.568 pred=0.61 meas4=0.93 meas2=0.91
+Qwen/Qwen2.5-0.5B L18 rho=0.491 pred=0.49 meas4=0.75 meas2=0.70
+Qwen/Qwen2.5-0.5B L19 rho=0.547 pred=0.57 meas4=0.98 meas2=0.89
+Qwen/Qwen2.5-0.5B L20 rho=0.652 pred=0.76 meas4=1.01 meas2=0.92
+Qwen/Qwen2.5-0.5B L21 rho=0.635 pred=0.73 meas4=0.79 meas2=0.73
+Qwen/Qwen2.5-0.5B L22 rho=0.582 pred=0.63 meas4=0.66 meas2=0.67
+Qwen/Qwen2.5-0.5B L23 rho=0.683 pred=0.83 meas4=0.91 meas2=0.93
+ALLDONE
