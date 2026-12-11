@@ -1,0 +1,65 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights:   1%|▏         | 1/76 [00:04<05:47,  4.63s/it]Loading weights: 100%|██████████| 76/76 [00:04<00:00, 16.39it/s]
+EleutherAI/pythia-70m main K-tok2+rot                         3305.374
+EleutherAI/pythia-70m main K-tok3+rot                         1568.804
+EleutherAI/pythia-70m main K-tok4+rot                          550.692
+EleutherAI/pythia-70m main K-tok2+ctr+rot                      329.237
+EleutherAI/pythia-70m main K-tok3+ctr+rot                      152.762
+EleutherAI/pythia-70m main K-tok4+ctr+rot                       98.610
+EleutherAI/pythia-70m main K-tok2+ctr+sm0.5+rot                264.713
+EleutherAI/pythia-70m main K-tok3+ctr+sm0.5+rot                111.343
+EleutherAI/pythia-70m main K-tok4+ctr+sm0.5+rot                 77.700
+EleutherAI/pythia-70m main K-tok4+ctr+sm1+rot                   74.832
+EleutherAI/pythia-70m main K-tok4+V-tok4+ctr+rot               100.908
+EleutherAI/pythia-70m main K-tok3+V-tok3+ctr+rot               169.637
+EleutherAI/pythia-70m main K-tok2+V-tok2+ctr+rot               602.004
+== EleutherAI/pythia-70m main done in 100s
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights:   1%|          | 1/148 [00:06<16:15,  6.64s/it]Loading weights:  48%|████▊     | 71/148 [00:07<00:05, 14.08it/s]Loading weights:  58%|█████▊    | 86/148 [00:07<00:03, 16.87it/s]Loading weights:  65%|██████▍   | 96/148 [00:07<00:02, 18.21it/s]Loading weights:  73%|███████▎  | 108/148 [00:07<00:01, 21.55it/s]Loading weights:  77%|███████▋  | 114/148 [00:08<00:01, 18.92it/s]Loading weights:  82%|████████▏ | 122/148 [00:08<00:01, 19.46it/s]Loading weights:  85%|████████▌ | 126/148 [00:09<00:01, 18.11it/s]Loading weights:  89%|████████▉ | 132/148 [00:09<00:00, 17.15it/s]Loading weights:  91%|█████████ | 135/148 [00:09<00:00, 16.25it/s]Loading weights: 100%|██████████| 148/148 [00:09<00:00, 15.10it/s]
+EleutherAI/pythia-160m main K-tok2+rot                         5672.899
+EleutherAI/pythia-160m main K-tok3+rot                         2121.964
+EleutherAI/pythia-160m main K-tok4+rot                          735.374
+EleutherAI/pythia-160m main K-tok2+ctr+rot                      771.474
+EleutherAI/pythia-160m main K-tok3+ctr+rot                      162.727
+EleutherAI/pythia-160m main K-tok4+ctr+rot                       67.612
+EleutherAI/pythia-160m main K-tok2+ctr+sm0.5+rot                552.058
+EleutherAI/pythia-160m main K-tok3+ctr+sm0.5+rot                 97.518
+EleutherAI/pythia-160m main K-tok4+ctr+sm0.5+rot                 51.794
+EleutherAI/pythia-160m main K-tok4+ctr+sm1+rot                   48.367
+EleutherAI/pythia-160m main K-tok4+V-tok4+ctr+rot                68.220
+EleutherAI/pythia-160m main K-tok3+V-tok3+ctr+rot               167.742
+EleutherAI/pythia-160m main K-tok2+V-tok2+ctr+rot              1870.370
+== EleutherAI/pythia-160m main done in 227s
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:11<54:19, 11.20s/it]Loading weights:  21%|██        | 62/292 [00:11<00:30,  7.45it/s]Loading weights:  26%|██▌       | 76/292 [00:12<00:24,  8.98it/s]Loading weights:  29%|██▉       | 84/292 [00:12<00:22,  9.20it/s]Loading weights:  30%|███       | 89/292 [00:13<00:22,  8.90it/s]Loading weights:  33%|███▎      | 96/292 [00:14<00:20,  9.45it/s]Loading weights:  34%|███▍      | 99/292 [00:15<00:23,  8.06it/s]Loading weights:  35%|███▌      | 103/292 [00:15<00:22,  8.51it/s]Loading weights:  40%|███▉      | 116/292 [00:17<00:21,  8.14it/s]Loading weights:  41%|████      | 120/292 [00:17<00:20,  8.31it/s]Loading weights:  42%|████▏     | 122/292 [00:17<00:19,  8.58it/s]Loading weights:  44%|████▍     | 128/292 [00:18<00:19,  8.27it/s]Loading weights:  45%|████▌     | 132/292 [00:19<00:24,  6.42it/s]Loading weights:  46%|████▌     | 134/292 [00:20<00:26,  5.95it/s]Loading weights:  50%|█████     | 147/292 [00:20<00:11, 12.53it/s]Loading weights:  52%|█████▏    | 151/292 [00:21<00:16,  8.49it/s]Loading weights:  53%|█████▎    | 154/292 [00:21<00:16,  8.29it/s]Loading weights:  53%|█████▎    | 156/292 [00:22<00:23,  5.69it/s]Loading weights:  56%|█████▌    | 164/292 [00:22<00:13,  9.57it/s]Loading weights:  58%|█████▊    | 168/292 [00:23<00:16,  7.47it/s]Loading weights:  58%|█████▊    | 170/292 [00:24<00:20,  6.03it/s]Loading weights:  62%|██████▏   | 180/292 [00:25<00:13,  8.18it/s]Loading weights:  64%|██████▍   | 188/292 [00:25<00:10, 10.31it/s]Loading weights:  66%|██████▌   | 192/292 [00:26<00:11,  8.41it/s]Loading weights:  66%|██████▋   | 194/292 [00:26<00:12,  7.81it/s]Loading weights:  70%|██████▉   | 204/292 [00:27<00:07, 11.34it/s]Loading weights:  71%|███████   | 206/292 [00:28<00:12,  6.96it/s]Loading weights:  74%|███████▍  | 216/292 [00:29<00:09,  8.27it/s]Loading weights:  77%|███████▋  | 224/292 [00:29<00:06, 10.99it/s]Loading weights:  78%|███████▊  | 228/292 [00:30<00:06,  9.95it/s]Loading weights:  79%|███████▉  | 230/292 [00:31<00:09,  6.23it/s]Loading weights:  82%|████████▏ | 240/292 [00:32<00:06,  8.05it/s]Loading weights:  83%|████████▎ | 242/292 [00:32<00:07,  6.95it/s]Loading weights:  85%|████████▍ | 248/292 [00:32<00:04,  9.83it/s]Loading weights:  86%|████████▋ | 252/292 [00:33<00:05,  7.87it/s]Loading weights:  87%|████████▋ | 254/292 [00:34<00:05,  7.20it/s]Loading weights:  90%|█████████ | 264/292 [00:34<00:02,  9.85it/s]Loading weights:  91%|█████████ | 266/292 [00:35<00:02,  8.67it/s]Loading weights:  95%|█████████▍| 276/292 [00:36<00:01,  8.99it/s]Loading weights:  97%|█████████▋| 284/292 [00:36<00:00, 12.21it/s]Loading weights: 100%|██████████| 292/292 [00:36<00:00,  7.99it/s]
+EleutherAI/pythia-410m main K-tok2+rot                         3204.263
+EleutherAI/pythia-410m main K-tok3+rot                          372.304
+EleutherAI/pythia-410m main K-tok4+rot                          114.880
+EleutherAI/pythia-410m main K-tok2+ctr+rot                      283.605
+EleutherAI/pythia-410m main K-tok3+ctr+rot                       54.555
+EleutherAI/pythia-410m main K-tok4+ctr+rot                       34.221
+EleutherAI/pythia-410m main K-tok2+ctr+sm0.5+rot                206.980
+EleutherAI/pythia-410m main K-tok3+ctr+sm0.5+rot                 45.238
+EleutherAI/pythia-410m main K-tok4+ctr+sm0.5+rot                 30.247
+EleutherAI/pythia-410m main K-tok4+ctr+sm1+rot                   28.788
+EleutherAI/pythia-410m main K-tok4+V-tok4+ctr+rot                34.480
+EleutherAI/pythia-410m main K-tok3+V-tok3+ctr+rot                58.455
+EleutherAI/pythia-410m main K-tok2+V-tok2+ctr+rot               479.513
+== EleutherAI/pythia-410m main done in 552s
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:16<52:30, 16.16s/it]Loading weights:   1%|          | 2/196 [00:18<25:18,  7.83s/it]Loading weights:   3%|▎         | 5/196 [00:18<07:41,  2.41s/it]Loading weights:  26%|██▌       | 50/196 [00:19<00:24,  6.00it/s]Loading weights:  29%|██▊       | 56/196 [00:20<00:20,  6.70it/s]Loading weights:  31%|███       | 60/196 [00:20<00:20,  6.63it/s]Loading weights:  32%|███▏      | 62/196 [00:22<00:27,  4.86it/s]Loading weights:  35%|███▍      | 68/196 [00:23<00:24,  5.20it/s]Loading weights:  37%|███▋      | 72/196 [00:25<00:31,  3.98it/s]Loading weights:  41%|████      | 80/196 [00:26<00:24,  4.71it/s]Loading weights:  43%|████▎     | 84/196 [00:27<00:27,  4.09it/s]Loading weights:  44%|████▍     | 86/196 [00:29<00:33,  3.32it/s]Loading weights:  49%|████▉     | 96/196 [00:30<00:20,  4.93it/s]Loading weights:  50%|█████     | 98/196 [00:31<00:26,  3.73it/s]Loading weights:  53%|█████▎    | 104/196 [00:32<00:22,  4.15it/s]Loading weights:  55%|█████▌    | 108/196 [00:33<00:20,  4.37it/s]Loading weights:  56%|█████▌    | 110/196 [00:34<00:24,  3.53it/s]Loading weights:  61%|██████    | 120/196 [00:36<00:18,  4.12it/s]Loading weights:  62%|██████▏   | 122/196 [00:37<00:19,  3.81it/s]Loading weights:  65%|██████▌   | 128/196 [00:37<00:12,  5.43it/s]Loading weights:  67%|██████▋   | 132/196 [00:40<00:19,  3.32it/s]Loading weights:  68%|██████▊   | 134/196 [00:41<00:19,  3.13it/s]Loading weights:  71%|███████▏  | 140/196 [00:41<00:12,  4.33it/s]Loading weights:  73%|███████▎  | 144/196 [00:44<00:16,  3.19it/s]Loading weights:  78%|███████▊  | 152/196 [00:45<00:12,  3.67it/s]Loading weights:  80%|███████▉  | 156/196 [00:47<00:12,  3.30it/s]Loading weights:  81%|████████  | 158/196 [00:48<00:12,  3.08it/s]Loading weights:  86%|████████▌ | 168/196 [00:50<00:06,  4.06it/s]Loading weights:  87%|████████▋ | 170/196 [00:51<00:07,  3.56it/s]Loading weights:  90%|████████▉ | 176/196 [00:52<00:05,  3.98it/s]Loading weights:  92%|█████████▏| 180/196 [00:53<00:03,  4.16it/s]Loading weights:  96%|█████████▌| 188/196 [00:53<00:01,  5.98it/s]Loading weights:  98%|█████████▊| 192/196 [00:53<00:00,  7.44it/s]Loading weights: 100%|██████████| 196/196 [00:53<00:00,  3.65it/s]
+EleutherAI/pythia-1b main K-ch4+V-tok4                         18.385
+EleutherAI/pythia-1b main K-ch2+V-tok2                         23.908
+EleutherAI/pythia-1b main K-tok2+rot                           26.488
+EleutherAI/pythia-1b main K-tok3+rot                           19.070
+EleutherAI/pythia-1b main K-tok4+rot                           18.407
+EleutherAI/pythia-1b main K-tok2+ctr+rot                       21.423
+EleutherAI/pythia-1b main K-tok3+ctr+rot                       18.615
+EleutherAI/pythia-1b main K-tok4+ctr+rot                       18.336
+EleutherAI/pythia-1b main K-tok2+ctr+sm0.5+rot                 22.442
+EleutherAI/pythia-1b main K-tok3+ctr+sm0.5+rot                 18.709
+EleutherAI/pythia-1b main K-tok4+ctr+sm0.5+rot                 18.335
+EleutherAI/pythia-1b main K-tok4+ctr+sm1+rot                   18.462
+EleutherAI/pythia-1b main K-tok4+V-tok4+ctr+rot                18.375
+EleutherAI/pythia-1b main K-tok3+V-tok3+ctr+rot                18.964
+EleutherAI/pythia-1b main K-tok2+V-tok2+ctr+rot                24.449
+== EleutherAI/pythia-1b main done in 1388s
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<00:34,  8.51it/s]Loading weights:  25%|██▍       | 72/292 [00:00<00:00, 356.34it/s]Loading weights:  41%|████      | 120/292 [00:00<00:00, 406.32it/s]Loading weights:  55%|█████▌    | 162/292 [00:00<00:00, 400.63it/s]Loading weights:  73%|███████▎  | 212/292 [00:00<00:00, 431.26it/s]Loading weights:  88%|████████▊ | 256/292 [00:00<00:00, 380.24it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 375.95it/s]

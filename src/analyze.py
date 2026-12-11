@@ -410,6 +410,12 @@ def macros(A, As, B, Bs, Cp, Cs):
     rk = [layer_mean(r["layers"], "k_meanfrac") for r in As]
     rv = [layer_mean(r["layers"], "v_meanfrac") for r in As]
     M["KEYRHO"] = f"{min(rk):.2f}--{max(rk):.2f}" if rk else "?"
+    big = [layer_mean(r["layers"], "k_meanfrac") for r in As if size_of(r["model"]) != "1b"]
+    oneb = [r for r in As if size_of(r["model"]) == "1b"]
+    M["KEYRHOBIG"] = rng(big)
+    if oneb:
+        v = [d["k_meanfrac"] for d in oneb[0]["layers"].values()]
+        M["KEYRHOONEB"] = f"{min(v):.2f}--{max(v):.2f}"
     M["VALRHO"] = f"{min(rv):.2f}--{max(rv):.2f}" if rv else "?"
     nf = [t[(s, "main")]["K-tok4"] / t[(s, "main")]["fp"] for s in sizes if "K-tok4" in t[(s, "main")]]
     M["NAIVEFOUR"] = f"a factor of {min(nf):.1f}--{max(nf):.1f}" if nf else "?"

@@ -11,7 +11,8 @@
 \subsection{Most key energy is a constant offset}
 \label{sec:offset}
 Figure~\ref{fig:teaser} shows the phenomenon in one head, and Figure~\ref{fig:layers} quantifies it.
-At the final checkpoint, the key offset share $\rho_K$ is \KEYRHO{} averaged over layers, across all five Pythia sizes, and above 0.8 in all but the first layers.
+At the final checkpoint, the key offset share $\rho_K$, averaged over layers, is \KEYRHOBIG{} for Pythia-70M, 160M, 410M and 1.4B, reaching 0.99 or more in the deeper layers.
+Pythia-1B is the exception, with $\rho_K=\KEYRHOONEB$ in every layer; it differs from the other sizes in its head shape (8 heads of dimension 256 instead of 64 or 128), and \S\ref{sec:model} shows that its small offset is exactly why its keys survive per-token quantization.
 Values behave completely differently: $\rho_V$ is \VALRHO{} on average.
 So the large ``outlier channels'' of the key cache are, to a first approximation, constant across tokens.
 
