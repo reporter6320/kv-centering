@@ -178,3 +178,5 @@
 {"model": "EleutherAI/pythia-1b", "rev": "main", "cfg": "K-tok4+V-tok4+ctr+rot", "ppl": 18.37531474941608, "sec": 83.58823204040527}
 {"model": "EleutherAI/pythia-1b", "rev": "main", "cfg": "K-tok3+V-tok3+ctr+rot", "ppl": 18.964108772247485, "sec": 85.42336225509644}
 {"model": "EleutherAI/pythia-1b", "rev": "main", "cfg": "K-tok2+V-tok2+ctr+rot", "ppl": 24.449419691623145, "sec": 87.5614743232727}
+{"model": "EleutherAI/pythia-1.4b", "rev": "main", "cfg": "fp", "ppl": 16.057317627383135, "sec": 116.53364205360413}
+{"model": "EleutherAI/pythia-1.4b", "rev": "main", "cfg": "K-tok2", "ppl": 302.0533501807216, "sec": 121.3754312992096}

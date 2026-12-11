@@ -63,3 +63,5 @@ EleutherAI/pythia-1b main K-tok2+V-tok2+ctr+rot                24.449
 == EleutherAI/pythia-1b main done in 1388s
 Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
 Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<00:34,  8.51it/s]Loading weights:  25%|██▍       | 72/292 [00:00<00:00, 356.34it/s]Loading weights:  41%|████      | 120/292 [00:00<00:00, 406.32it/s]Loading weights:  55%|█████▌    | 162/292 [00:00<00:00, 400.63it/s]Loading weights:  73%|███████▎  | 212/292 [00:00<00:00, 431.26it/s]Loading weights:  88%|████████▊ | 256/292 [00:00<00:00, 380.24it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 375.95it/s]
+EleutherAI/pythia-1.4b main fp                                   16.057
+EleutherAI/pythia-1.4b main K-tok2                              302.053
