@@ -420,11 +420,15 @@ def macros(A, As, B, Bs, Cp, Cs):
         v = [d["k_meanfrac"] for d in oneb[0]["layers"].values()]
         M["KEYRHOONEB"] = f"{min(v):.2f}--{max(v):.2f}"
     M["VALRHO"] = f"{min(rv):.2f}--{max(rv):.2f}" if rv else "?"
-    nf = [t[(s, "main")]["K-tok4"] / t[(s, "main")]["fp"] for s in sizes if "K-tok4" in t[(s, "main")]]
-    M["NAIVEFOUR"] = f"a factor of {min(nf):.1f}--{max(nf):.1f}" if nf else "?"
+    hi = [s for s in sizes if s != "1b"]  # high-offset models
+    nf = [t[(s, "main")]["K-tok4"] / t[(s, "main")]["fp"] for s in hi if "K-tok4" in t[(s, "main")]]
+    M["NAIVEFOUR"] = f"{min(nf):.1f}--{max(nf):.1f}" if nf else "?"
+    if ("1b", "main") in t:
+        r1 = t[("1b", "main")]
+        M["NAIVEONEB"] = f"{100 * (r1['K-tok4'] / r1['fp'] - 1):.0f}"
     # share of the log-perplexity gap closed by centering alone
     g = []
-    for s in sizes:
+    for s in hi:
         r = t[(s, "main")]
         if "K-tok4+ctr" in r and "K-tok4" in r:
             g.append(1 - math.log(r["K-tok4+ctr"] / r["fp"]) / math.log(r["K-tok4"] / r["fp"]))
