@@ -335,7 +335,10 @@ def table_values_joint(A):
         ("V per-channel 4b", "V-ch4"), ("V per-channel 2b", "V-ch2"),
         ("\\midrule K/V per-token 4b", "K-tok4+V-tok4"),
         ("\\quad + K center + smooth", "K-tok4+V-tok4+ctr+sm1"),
+        ("\\quad + K center + rotate", "K-tok4+V-tok4+ctr+rot"),
         ("K/V per-token 3b + K center + smooth", "K-tok3+V-tok3+ctr+sm1"),
+        ("K/V per-token 3b + K center + rotate", "K-tok3+V-tok3+ctr+rot"),
+        ("K/V per-token 2b + K center + rotate", "K-tok2+V-tok2+ctr+rot"),
         ("K per-channel 4b / V per-token 4b", "K-ch4+V-tok4"),
         ("K per-channel 2b / V per-token 2b (KIVI)", "K-ch2+V-tok2"),
     ]

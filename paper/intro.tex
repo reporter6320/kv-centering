@@ -12,7 +12,7 @@ The usual explanation is that keys contain ``outlier channels'' with large magni
 
 This paper takes a closer look at what those outlier channels are, and when they appear.
 Our main observation is that, in trained models, \textbf{most of the energy of the key cache is a single constant vector} per layer and head: the per-channel mean of the keys over tokens.
-In Pythia models~\cite{biderman2023pythia} this offset carries 80--96\% of key energy on average over layers, and over 99\% in some layers, in every size except Pythia-1B; Pythia-1B, with a smaller offset, is also the size whose keys quantize well per token.
+In Pythia models~\cite{biderman2023pythia} this offset carries 79--96\% of key energy on average over layers, and over 99\% in some layers, in every size except Pythia-1B; Pythia-1B, with a smaller offset, is also the size whose keys quantize well per token.
 A constant added to every key changes nothing about attention, because the softmax is invariant to adding the same number $q^\top c$ to every logit (Eq.~\ref{eq:shift}).
 The outliers that break per-token quantization are thus not information that has to be preserved, but a nuisance that can be removed for free.
 

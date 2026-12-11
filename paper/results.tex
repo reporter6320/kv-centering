@@ -31,7 +31,8 @@ Three findings stand out.
 
 \emph{Centering is the necessary first step.}
 Subtracting the calibrated key mean alone cuts the 4-bit perplexity gap by \CTRGAIN{}.
-Both of the established outlier transforms \emph{hurt} when applied to uncentered keys: per-channel smoothing (SmoothAttention~\cite{lin2024qserve}) roughly doubles the perplexity of naive per-token quantization, and Hadamard rotation (as in QuaRot~\cite{ashkboos2024quarot}) also increases it.
+On the models with a large offset, both of the established outlier transforms \emph{hurt} when applied to uncentered keys: per-channel smoothing (SmoothAttention~\cite{lin2024qserve}) roughly doubles the perplexity of naive per-token quantization, and Hadamard rotation (as in QuaRot~\cite{ashkboos2024quarot}) increases it on Pythia-70M and 160M and leaves it about unchanged on 410M.
+On Pythia-1B, whose offset share is only 0.49, rotation alone already helps, as the explanation below predicts.
 Both results follow from the offset.
 Smoothing divides each channel by its standard deviation, which is small exactly in the channels that carry a large, nearly constant offset, so it inflates the offset further.
 Rotation spreads the offset over all channels, so every channel now carries part of it.
@@ -123,7 +124,9 @@ Table~\ref{tab:general} repeats the key experiments on SmolLM2-135M and -360M (L
 \label{sec:values}
 Values have a small offset share, and per-token value quantization is already mild at 4 bits (Appendix Table~\ref{tab:values}).
 Exact value centering, folded into the output bias, does not help and slightly hurts at 2 bits, consistent with $\rho_V\approx0.1$: there is little offset to remove, and the calibrated mean adds a small mismatch.
-Quantizing keys and values together, the conclusions for keys carry over: \JOINTTEXT
+Quantizing keys and values together, the conclusions for keys carry over (Table~\ref{tab:values}).
+At 4 bits, per-token keys and values with key centering and smoothing stay within about 10--20\% perplexity of the KIVI-style format (per-channel keys, per-token values) on the high-offset models and match it on Pythia-1B.
+At 2 bits the KIVI-style format is clearly better on the high-offset models, while on Pythia-1B centred and rotated per-token keys and values (24.4) essentially match it (23.9): when the offset is small, the simple format loses almost nothing even at 2 bits.
 
 \subsection{What it buys: a roofline view}
 \label{sec:roofline}

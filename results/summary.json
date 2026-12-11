@@ -1,4 +1,33 @@
 {
+ "A/1.4b": {
+  "K-ch2": 20.468,
+  "K-ch2+V-tok2": 23.96,
+  "K-ch3": 16.765,
+  "K-ch4": 16.203,
+  "K-ch4+V-tok4": 16.223,
+  "K-tok2": 302.053,
+  "K-tok2+V-tok2+ctr+rot": 31.5,
+  "K-tok2+ctr": 39.843,
+  "K-tok2+ctr+sm0.5": 34.447,
+  "K-tok2+ctr+sm0.5+rot": 23.533,
+  "K-tok2+ctr+sm1": 89.79,
+  "K-tok3": 52.477,
+  "K-tok3+ctr": 19.612,
+  "K-tok3+ctr+sm1": 19.294,
+  "K-tok4": 22.967,
+  "K-tok4+V-tok4+ctr+sm1": 16.917,
+  "K-tok4+ctr": 16.714,
+  "K-tok4+ctr+rot": 16.319,
+  "K-tok4+ctr+sm0.5": 16.607,
+  "K-tok4+ctr+sm1": 16.854,
+  "K-tok4+rot": 29.304,
+  "K-tok4+sm1": 34.636,
+  "K-tok8": 16.096,
+  "V-tok2": 17.49,
+  "V-tok4": 16.084,
+  "V-tok4+vctr": 16.175,
+  "fp": 16.057
+ },
  "A/160m": {
   "K-ch2": 251.712,
   "K-ch2+V-tok2": 393.279,
@@ -186,6 +215,19 @@
   "V-tok4": 67.628,
   "V-tok4+vctr": 67.637,
   "fp": 66.813
+ },
+ "Astats/1.4b": {
+  "k_err_ch4": 0.001,
+  "k_err_tok4": 0.0082,
+  "k_kurt": 19.1643,
+  "k_meanfrac": 0.7899,
+  "k_meanfrac_min_layer": 0.4059,
+  "k_ratio": 5.5378,
+  "k_rotshare": 0.2712,
+  "v_err_tok4": 0.0084,
+  "v_kurt": 13.8356,
+  "v_meanfrac": 0.0937,
+  "v_ratio": 1.8783
  },
  "Astats/160m": {
   "k_err_ch4": 0.0004,

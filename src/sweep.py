@@ -130,7 +130,16 @@ def sweep_b(size):
 def sweep_a():
     for size in ("70m", "160m", "410m", "1b", "1.4b"):
         model = f"EleutherAI/pythia-{size}"
-        run(model, "main", CONFIGS_A, f"{RES}/A_ppl.jsonl", f"{RES}/A_stats.jsonl")
+        cfgs = CONFIGS_A
+        if size == "1.4b":  # largest model: only the configurations the paper reports
+            core = {"fp", "K-tok2", "K-tok3", "K-tok4", "K-tok2+ctr", "K-tok3+ctr", "K-tok4+ctr",
+                    "K-tok4+sm1", "K-tok4+rot", "K-tok2+ctr+sm1", "K-tok3+ctr+sm1",
+                    "K-tok4+ctr+sm1", "K-tok2+ctr+sm0.5", "K-tok4+ctr+sm0.5", "K-tok4+ctr+rot",
+                    "K-tok2+ctr+sm0.5+rot", "K-ch2", "K-ch3", "K-ch4", "V-tok2", "V-tok4",
+                    "V-tok4+vctr", "K-tok4+V-tok4+ctr+sm1", "K-ch4+V-tok4", "K-ch2+V-tok2",
+                    "K-tok2+V-tok2+ctr+rot"}
+            cfgs = [c for c in CONFIGS_A if c.name() in core]
+        run(model, "main", cfgs, f"{RES}/A_ppl.jsonl", f"{RES}/A_stats.jsonl")
         drop_cache(model)
 
 
