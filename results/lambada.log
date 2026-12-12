@@ -1,0 +1,55 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:  44%|████▍     | 128/292 [00:00<00:00, 1230.69it/s]Loading weights:  86%|████████▋ | 252/292 [00:00<00:00, 1129.02it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 1148.18it/s]
+EleutherAI/pythia-410m fp 53.2
+EleutherAI/pythia-410m K-tok4 4.6
+EleutherAI/pythia-410m K-tok4+ctr+sm1+rot 37.1
+EleutherAI/pythia-410m K-tok4+sm1+pctr+rot 40.1
+EleutherAI/pythia-410m K-ch4 42.5
+EleutherAI/pythia-410m K-tok2+ctr+sm0.5+rot 2.4
+EleutherAI/pythia-410m K-tok2+sm0.5+pctr+rot 7.5
+EleutherAI/pythia-410m K-ch2 11.0
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:00<00:22,  8.81it/s]Loading weights:  31%|███       | 60/196 [00:00<00:00, 315.85it/s]Loading weights:  47%|████▋     | 93/196 [00:00<00:00, 319.39it/s]Loading weights:  64%|██████▍   | 126/196 [00:00<00:00, 260.81it/s]Loading weights:  79%|███████▊  | 154/196 [00:00<00:00, 242.85it/s]Loading weights:  92%|█████████▏| 180/196 [00:00<00:00, 208.91it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 230.37it/s]
+EleutherAI/pythia-1b fp 56.8
+EleutherAI/pythia-1b K-tok4 57.7
+EleutherAI/pythia-1b K-tok4+ctr+sm1+rot 57.1
+EleutherAI/pythia-1b K-tok4+sm1+pctr+rot 57.3
+EleutherAI/pythia-1b K-ch4 56.8
+EleutherAI/pythia-1b K-tok2+ctr+sm0.5+rot 44.3
+EleutherAI/pythia-1b K-tok2+sm0.5+pctr+rot 54.1
+EleutherAI/pythia-1b K-ch2 54.2
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<00:35,  8.14it/s]Loading weights:  25%|██▍       | 72/292 [00:00<00:00, 366.33it/s]Loading weights:  38%|███▊      | 111/292 [00:00<00:00, 336.82it/s]Loading weights:  53%|█████▎    | 156/292 [00:00<00:00, 366.24it/s]Loading weights:  66%|██████▋   | 194/292 [00:00<00:00, 338.81it/s]Loading weights:  81%|████████  | 236/292 [00:00<00:00, 349.83it/s]Loading weights:  93%|█████████▎| 272/292 [00:00<00:00, 351.71it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 337.16it/s]
+EleutherAI/pythia-1.4b fp 63.6
+EleutherAI/pythia-1.4b K-tok4 46.0
+EleutherAI/pythia-1.4b K-tok4+ctr+sm1+rot 62.9
+EleutherAI/pythia-1.4b K-tok4+sm1+pctr+rot 62.1
+EleutherAI/pythia-1.4b K-ch4 62.9
+EleutherAI/pythia-1.4b K-tok2+ctr+sm0.5+rot 48.3
+EleutherAI/pythia-1.4b K-tok2+sm0.5+pctr+rot 53.8
+EleutherAI/pythia-1.4b K-ch2 53.6
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  45%|████▍     | 130/290 [00:00<00:00, 1288.86it/s]Loading weights:  89%|████████▉ | 259/290 [00:00<00:00, 1073.89it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 994.54it/s] 
+HuggingFaceTB/SmolLM2-360M fp 53.9
+HuggingFaceTB/SmolLM2-360M K-tok4 52.1
+HuggingFaceTB/SmolLM2-360M K-tok4+ctr+sm1+rot 54.9
+HuggingFaceTB/SmolLM2-360M K-tok4+sm1+pctr+rot 52.7
+HuggingFaceTB/SmolLM2-360M K-ch4 53.8
+HuggingFaceTB/SmolLM2-360M K-tok2+ctr+sm0.5+rot 24.1
+HuggingFaceTB/SmolLM2-360M K-tok2+sm0.5+pctr+rot 41.7
+HuggingFaceTB/SmolLM2-360M K-ch2 40.2
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (276404 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:39,  7.35it/s]Loading weights:  84%|████████▍ | 245/290 [00:00<00:00, 1201.09it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1066.18it/s]
+Qwen/Qwen2.5-0.5B fp 54.3
+Qwen/Qwen2.5-0.5B K-tok4 10.1
+Qwen/Qwen2.5-0.5B K-tok4+ctr+sm1+rot 53.9
+Qwen/Qwen2.5-0.5B K-tok4+sm1+pctr+rot 53.4
+Qwen/Qwen2.5-0.5B K-ch4 53.6
+Qwen/Qwen2.5-0.5B K-tok2+ctr+sm0.5+rot 25.3
+Qwen/Qwen2.5-0.5B K-tok2+sm0.5+pctr+rot 25.2
+Qwen/Qwen2.5-0.5B K-ch2 31.6
+HTTP Error 429 thrown while requesting GET https://huggingface.co/api/models/EleutherAI/pythia-2.8b/tree/main/additional_chat_templates
+Rate limited. Waiting 67.0s before retry [Retry 1/5].
+HTTP Error 429 thrown while requesting GET https://huggingface.co/api/models/EleutherAI/pythia-2.8b/tree/main/additional_chat_templates
+Rate limited. Waiting 57.0s before retry [Retry 2/5].
+Loading weights:   0%|          | 0/388 [00:00<?, ?it/s]Loading weights:   9%|▉         | 36/388 [00:00<00:01, 302.25it/s]Loading weights:  17%|█▋        | 67/388 [00:00<00:01, 271.73it/s]Loading weights:  24%|██▍       | 95/388 [00:00<00:01, 250.36it/s]Loading weights:  31%|███       | 121/388 [00:00<00:01, 172.37it/s]Loading weights:  40%|████      | 156/388 [00:00<00:01, 190.37it/s]Loading weights:  46%|████▋     | 180/388 [00:00<00:01, 189.55it/s]Loading weights:  53%|█████▎    | 204/388 [00:01<00:00, 184.81it/s]Loading weights:  59%|█████▉    | 228/388 [00:01<00:00, 186.50it/s]Loading weights:  65%|██████▍   | 252/388 [00:01<00:00, 178.89it/s]Loading weights:  70%|██████▉   | 271/388 [00:01<00:00, 181.00it/s]Loading weights:  76%|███████▋  | 296/388 [00:01<00:00, 195.83it/s]Loading weights:  82%|████████▏ | 317/388 [00:01<00:00, 193.98it/s]Loading weights:  87%|████████▋ | 337/388 [00:01<00:00, 176.73it/s]Loading weights:  92%|█████████▏| 356/388 [00:01<00:00, 175.54it/s]Loading weights:  96%|█████████▋| 374/388 [00:01<00:00, 167.25it/s]Loading weights: 100%|██████████| 388/388 [00:02<00:00, 190.45it/s]
+EleutherAI/pythia-2.8b fp 65.7

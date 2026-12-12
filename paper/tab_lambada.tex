@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& & \multicolumn{4}{c}{4-bit keys} & \multicolumn{3}{c}{2-bit keys} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+Model & fp16 & naive & const. & pos. & ch. & const. & pos. & ch. \\
+\midrule
+Pythia-410M & 53.2 & 4.6 & 37.1 & 40.1$^{*}$ & \textbf{42.5} & 2.4 & 7.5$^{*}$ & \textbf{11.0} \\
+Pythia-1B & 56.8 & \textbf{57.7} & 57.1 & 57.3 & 56.8 & 44.3 & 54.1$^{*}$ & \textbf{54.2} \\
+Pythia-1.4B & 63.6 & 46.0 & \textbf{62.9} & 62.1 & \textbf{62.9} & 48.3 & \textbf{53.8$^{*}$} & 53.6 \\
+SmolLM2-360M & 53.9 & 52.1 & \textbf{54.9} & 52.7$^{*}$ & 53.8 & 24.1 & \textbf{41.7$^{*}$} & 40.2 \\
+Qwen2.5-0.5B & 54.3 & 10.1 & \textbf{53.9} & 53.4 & 53.6 & 25.3 & 25.2 & \textbf{31.6} \\
+\bottomrule
+\end{tabular}

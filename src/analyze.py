@@ -485,6 +485,58 @@ def table_pctr(models=PCTR_PYTHIA, fname="tab_pctr.tex", label=lambda m: m.split
     open(os.path.join(PAP, fname), "w").write(tex)
 
 
+def mcnemar_p(a, b):
+    """Exact two-sided McNemar test on paired 0/1 strings."""
+    from math import comb
+    n01 = sum(1 for x, y in zip(a, b) if x == "0" and y == "1")
+    n10 = sum(1 for x, y in zip(a, b) if x == "1" and y == "0")
+    n = n01 + n10
+    if n == 0:
+        return 1.0
+    k = min(n01, n10)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+LAMBADA_MODELS = ["pythia-410m", "pythia-1b", "pythia-1.4b", "pythia-2.8b", "SmolLM2-360M", "Qwen2.5-0.5B"]
+LAMBADA_COLS = [("fp", "fp16"), ("K-tok4", "naive"), ("K-tok4+ctr+sm1+rot", "const."),
+                ("K-tok4+sm1+pctr+rot", "pos."), ("K-ch4", "ch."),
+                ("K-tok2+ctr+sm0.5+rot", "const."), ("K-tok2+sm0.5+pctr+rot", "pos."), ("K-ch2", "ch.")]
+
+
+def lambada_grid():
+    return {(r["model"].split("/")[-1], r["cfg"]): r for r in load("H_lambada.jsonl")}
+
+
+def table_lambada():
+    H = lambada_grid()
+    if not H:
+        return
+    out = ["& & \\multicolumn{4}{c}{4-bit keys} & \\multicolumn{3}{c}{2-bit keys} \\\\",
+           "\\cmidrule(lr){3-6}\\cmidrule(lr){7-9}",
+           "Model & " + " & ".join(lab for _, lab in LAMBADA_COLS) + " \\\\", "\\midrule"]
+    for m in LAMBADA_MODELS:
+        if (m, "fp") not in H:
+            continue
+        cells = []
+        for bits, cols in (("fp", LAMBADA_COLS[:1]), (4, LAMBADA_COLS[1:5]), (2, LAMBADA_COLS[5:])):
+            vals = [H[(m, c)]["acc"] * 100 if (m, c) in H else None for c, _ in cols]
+            best = max((v for v in vals if v is not None), default=None) if bits != "fp" else None
+            for (c, _), v in zip(cols, vals):
+                if v is None:
+                    cells.append("--")
+                    continue
+                x = f"{v:.1f}"
+                if c.endswith("pctr+rot"):
+                    cc = c.replace("+sm1+pctr+rot", "+ctr+sm1+rot").replace("+sm0.5+pctr+rot", "+ctr+sm0.5+rot")
+                    if (m, cc) in H and mcnemar_p(H[(m, cc)]["hits"], H[(m, c)]["hits"]) < 0.05:
+                        x += "$^{*}$"
+                cells.append(f"\\textbf{{{x}}}" if v == best else x)
+        lab = "Pythia-" + m.split("-")[1].upper() if m.startswith("pythia") else m
+        out.append(lab + " & " + " & ".join(cells) + " \\\\")
+    tex = "\\begin{tabular}{l" + "r" * len(LAMBADA_COLS) + "}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n"
+    open(os.path.join(PAP, "tab_lambada.tex"), "w").write(tex)
+
+
 def summary(A, As, B, Bs):
     """Numbers quoted in the text, written to results/summary.json."""
     s = {}
@@ -660,5 +712,6 @@ if __name__ == "__main__":
     table_ctx()
     table_pctr()
     table_pctr(PCTR_OTHER, "tab_pctr_other.tex", lambda m: m)
+    table_lambada()
     sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))

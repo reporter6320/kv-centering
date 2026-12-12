@@ -17,7 +17,7 @@ One hypothesis, consistent with \cite{bondarenko2023quantizable}, is that a larg
 
 \paragraph{Limitations.}
 This is a small-scale study.
-The largest model is 2.8B parameters, evaluation is perplexity on WikiText-2 with 512- and 2048-token windows, and we do not evaluate downstream tasks or contexts beyond 2048 tokens. Position-aware centering assumes RoPE and a pre-RoPE offset that is the same at every position; models with other position encodings may need a different treatment, and we have not measured its cost in a real kernel.
+The largest model is 2.8B parameters, evaluation is mainly perplexity on WikiText-2 with 512- and 2048-token windows, our only downstream task is LAMBADA on 1000 passages (enough to resolve differences of about 3 points, not 1), and we do not test contexts beyond 2048 tokens. Position-aware centering assumes RoPE and a pre-RoPE offset that is the same at every position; models with other position encodings may need a different treatment, and we have not measured its cost in a real kernel.
 Quantization is simulated (fake-quantized in fp32), so we report no measured kernel speedups; the throughput numbers come from an analytical model with datasheet constants and should be read as upper bounds.
 Calibration is cheap and robust in our tests (\S\ref{sec:calib}), but we test only two calibration domains.
 Finally, our training-dynamics evidence comes from one training run per model size, all from one model family; whether $\rho_K$ grows the same way under other optimizers, data or architectures is open.
