@@ -43,7 +43,7 @@ After centering, both transforms help on every high-offset model.
 Centering followed by smoothing and an optional rotation brings 4-bit per-token keys to within \CLOSEFOUR{} of per-channel (KIVI-style) quantization on Pythia (5--11\% on the three smallest models, at most 1\% on 1B, 1.4B and 2.8B), with no token buffering, no full-precision window and no per-token metadata beyond the usual scale and zero point.
 
 \emph{At 2 bits, per-channel still wins.}
-At 2 and 3 bits, per-channel quantization remains clearly better than the best per-token variant.
+At 2 and 3 bits, per-channel quantization remains clearly better than the best per-token variant with constant centering (but see \S\ref{sec:pctr}).
 Centering removes the constant part of the keys, but what remains still has strongly unequal channel variances, and a per-channel quantizer adapts to them on every block of tokens, while a fixed calibrated smoothing cannot.
 
 \begin{table}[t]
@@ -152,9 +152,9 @@ The offset is a property of the model rather than of the text, which is what one
 Table~\ref{tab:ctx} repeats the main 4-bit comparison with 2048-token evaluation windows, keeping the calibration on 512-token windows.
 For Pythia-1.4B and 2.8B the conclusions hold: centred and rotated per-token keys stay within 2.0\% and 2.2\% of per-channel quantization (0.7\% and 1.0\% at 512 tokens), while naive per-token keys cost 56\% and 49\%.
 At 2 bits the gap to per-channel quantization widens with context.
-Pythia-410M degrades more: at 2048 tokens the best per-token variant is 46\% behind per-channel, against 16\% for the same variant at 512 tokens.
-Part of this is position drift: the slowly rotating RoPE channels are not constant over 2048 positions, and recalibrating on 2048-token windows improves the centred and smoothed variant from 27.1 to 24.3, but per-channel quantization (18.6) remains clearly better on this model.
-A pre-RoPE treatment of the rotary channels, as in KVQuant~\cite{hooper2024kvquant}, is the natural fix.
+Pythia-410M degrades more: at 2048 tokens the best constant-centred variant (center, smooth, rotate; Table~\ref{tab:pctr}) is 22\% behind per-channel quantization (22.75 vs 18.59), against 11\% at 512 tokens.
+Part of this is position drift: the rotary channels are not constant over 2048 positions, and recalibrating on 2048-token windows improves the centred and smoothed variant only from 27.1 to 24.3.
+Section~\ref{sec:pctr} removes the drift at its source.
 
 \begin{table}[t]
   \centering
@@ -163,6 +163,32 @@ A pre-RoPE treatment of the rotary channels, as in KVQuant~\cite{hooper2024kvqua
   \caption{\textbf{Longer context.} WikiText-2 perplexity with quantized keys (values fp16) for 512- and 2048-token windows ($32\times512$ and $8\times2048$ tokens), calibration on 512-token windows. ``c.\,+\,s.\,+\,r.'': center, smooth ($\alpha{=}0.5$), rotate. Perplexities are not comparable across context lengths.}
   \label{tab:ctx}
   \IfFileExists{tab_ctx.tex}{\input{tab_ctx}}{(pending)}
+\end{table}
+
+\subsection{Position-aware centering}
+\label{sec:pctr}
+A constant post-RoPE mean misses the part of the offset that RoPE rotates.
+Position-aware centering (\S\ref{sec:setup}) subtracts that part too, as an exact function of position.
+Table~\ref{tab:pctr} compares it with constant centering under the same smoothing ($\alpha{=}1$) and rotation, on all six Pythia sizes, at 512 and 2048 tokens, with calibration on 512-token windows as before.
+It is better than constant centering in every one of the \PCTRCELLS{} cells, and the improvement grows as the bit width falls: at 2 bits the excess perplexity over fp16 shrinks by \PCTRTWO, at 3 bits by \PCTRTHREE.
+
+\emph{4 bits.} On Pythia-1B, 1.4B and 2.8B, 4-bit per-token keys come within \PCTRFOURBIG\% of per-channel perplexity at both context lengths, so the long-context gap of \S\ref{sec:ctx} disappears on these models.
+On Pythia-1B, position-aware centering with rotation alone (no smoothing) is slightly \emph{better} than per-channel quantization (13.08 vs 13.13 at 2048 tokens; 18.25 vs 18.31 at 512, against an fp16 perplexity of 18.25).
+On the small models the gain at 4 bits is modest (Pythia-410M at 2048 tokens: 22.75 $\to$ 21.30, per-channel 18.59): their remaining gap is not offset.
+
+\emph{2 bits.} Here the change is qualitative.
+Constant-centred 2-bit per-token keys are unusable on every size (perplexity $2$--$74\times$ fp16).
+With position-aware centering, 2-bit per-token keys \emph{beat} 2-bit per-channel quantization at 512 tokens on Pythia-70M (158.8 vs 169.6), 1B (20.45 vs 21.09) and 1.4B (20.28 vs 20.47), and are 5\% behind on 2.8B (17.66 vs 16.80, from 51.5 with constant centering).
+At 2048 tokens per-channel quantization keeps an edge (1.2\% on 1B, 8.6\% on 1.4B, \PCTRTWOBIGL{} on 2.8B), and on 160M and 410M it remains far ahead at 2 bits at both lengths.
+Thus most of what looked like per-token quantization's intrinsic weakness at low bit widths in \S\ref{sec:fix} was offset that a constant mean could not capture.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Position-aware centering.} WikiText-2 perplexity with quantized keys (values fp16), Pythia final checkpoints, at 512- and 2048-token windows. ``ch.'': per-channel (KIVI-style); ``const.'': per-token with constant centering, smoothing ($\alpha{=}1$) and rotation; ``pos.'': per-token with position-aware centering and the same smoothing and rotation. Bold: best of the three at each bit width. Calibration on $16\times512$ training tokens throughout.}
+  \label{tab:pctr}
+  \IfFileExists{tab_pctr.tex}{\input{tab_pctr}}{(pending)}
 \end{table}
 
 \subsection{Values, and the full cache}

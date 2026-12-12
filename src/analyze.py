@@ -562,6 +562,27 @@ def macros(A, As, B, Bs, Cp, Cs):
     M.setdefault("GENERALTEXT", "")
     M.setdefault("JOINTTEXT", "")
     M["CODEURL"] = "https://codeberg.org/Nanometer3281/kv-centering"
+    # position-aware centering (results/G_ppl.jsonl)
+    G = {}
+    for r in load("G_ppl.jsonl"):
+        G[(size_of(r["model"]), r["seq"], r["cfg"])] = r["ppl"]
+    if G:
+        cells, ex = 0, {2: [], 3: [], 4: []}
+        for (sz, seq, cfg), v in G.items():
+            for b in (2, 3, 4):
+                if cfg == f"K-tok{b}+sm1+pctr+rot" and (sz, seq, f"K-tok{b}+ctr+sm1+rot") in G:
+                    c, fp = G[(sz, seq, f"K-tok{b}+ctr+sm1+rot")], G[(sz, seq, "fp")]
+                    assert v < c, (sz, seq, b)
+                    cells += 1
+                    ex[b].append((c - fp) / (v - fp))
+        M["PCTRCELLS"] = str(cells)
+        M["PCTRTWO"] = f"{min(ex[2]):.1f}--{max(ex[2]):.1f}$\\times$"
+        M["PCTRTHREE"] = f"{min(ex[3]):.1f}--{max(ex[3]):.1f}$\\times$"
+        gaps = [G[(sz, q, "K-tok4+sm1+pctr+rot")] / G[(sz, q, "K-ch4")] - 1
+                for sz in ("1b", "1.4b", "2.8b") for q in (512, 2048)]
+        M["PCTRFOURBIG"] = f"{100 * max(gaps):.1f}"
+        g = G.get(("2.8b", 2048, "K-tok2+sm1+pctr+rot")), G.get(("2.8b", 2048, "K-ch2"))
+        M["PCTRTWOBIGL"] = f"{100 * (g[0] / g[1] - 1):.1f}\\%" if None not in g else "--"
     with open(os.path.join(PAP, "macros.tex"), "w") as f:
         for k, v in M.items():
             f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")

@@ -22,7 +22,12 @@ per-token quantizer spends its whole range on it.
   Hadamard rotation *hurt* uncentered keys; after centering they help. With center + smooth + rotate,
   4-bit per-token keys are within ~1% of per-channel perplexity on Pythia-1.4B/2.8B, Qwen2.5-0.5B and SmolLM2
   (about 2% at 2048-token context).
-  At 2 bits per-channel quantization still wins.
+- **Position-aware centering.** RoPE rotates part of the offset, so subtract it as an exact function of
+  position (`R_t·μ̃`, added back after dequantization; nothing stored per token). Better than constant
+  centering in all 36 cells (6 sizes × 2 context lengths × 3 bit widths): 4-bit per-token keys within 0.7%
+  of per-channel at 512 and 2048 tokens on Pythia-1B/1.4B/2.8B, and 2-bit excess perplexity cut 2.9–16.3×.
+  At 2 bits and 512 tokens, per-token keys now *beat* per-channel on Pythia-70M, 1B and 1.4B; per-channel
+  still wins at 2 bits on 160M/410M and at 2048 tokens.
 - A roofline model (A100/H100 datasheet numbers): at 32k context the KV cache is 95% of decode traffic,
   and a 4-bit cache roughly triples throughput.
 
@@ -43,6 +48,7 @@ python3 sweep.py D E    # Pythia-1B training run, Pythia-2.8B
 python3 bits.py         # per-layer bits-recovered test -> results/bits.jsonl
 python3 calib.py        # calibration-data robustness -> results/calib.jsonl
 python3 ctx.py && python3 ctx_recal.py   # 2048-token context -> results/F_ppl.jsonl
+python3 pctr.py                          # position-aware (RoPE-aware) centering -> results/G_ppl.jsonl
 python3 roofline.py     # analytical cost model -> results/roofline.json
 python3 teaser.py       # Figure 1
 python3 analyze.py      # all other figures, tables and quoted numbers

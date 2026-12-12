@@ -6,7 +6,8 @@ We introduce the key offset share $\rho_K$ to measure it and show that it predic
 Tracking Pythia's checkpoints, $\rho_K$ grows steadily from 0.14--0.31 in the first few hundred steps to 0.80--0.96 at the end of training in three sizes, while in Pythia-1B it levels off near 0.5; and the failure of 4-bit per-token keys appears only late in training, reaching more than $15\times$ the fp16 perplexity.
 A one-line model, $\Delta b=\tfrac12\log_2\frac{1}{1-\rho_K}$, predicts how much precision removing the offset recovers, and matches per-layer measurements.
 Subtracting a calibrated key mean is exact and free, and it is what makes established outlier transforms work: on the high-offset Pythia models, smoothing and Hadamard rotation \emph{increase} error on uncentered keys, and on every model we test they work far better after centering.
-Together they bring 4-bit per-token keys to within about 1\% of per-channel perplexity on Pythia-1.4B (0.7\%), Pythia-2.8B (1.0\%), Qwen2.5-0.5B (1.2\%) and SmolLM2 (0.1\%), while keeping the simplest cache format; at 2 bits per-channel quantization remains better.
+Together they bring 4-bit per-token keys to within about 1\% of per-channel perplexity on Pythia-1.4B (0.7\%), Pythia-2.8B (1.0\%), Qwen2.5-0.5B (1.2\%) and SmolLM2 (0.1\%), while keeping the simplest cache format.
+Because RoPE rotates part of the offset, we also subtract it as an exact function of position (position-aware centering, no per-token storage): this keeps 4-bit per-token keys within \PCTRFOURBIG\% of per-channel at 2048-token context on Pythia-1B--2.8B, shrinks the 2-bit excess perplexity by \PCTRTWO, and makes 2-bit per-token keys beat 2-bit per-channel keys on Pythia-70M, 1B and 1.4B at 512 tokens.
 A roofline model on A100/H100 datasheet numbers puts these gains in context: the cache dominates decode traffic beyond a few thousand tokens.
 The whole study runs on a 4-core CPU; code and data are public.
 \end{abstract}
