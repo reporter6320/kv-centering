@@ -210,3 +210,139 @@ EleutherAI/pythia-2.8b 2048 K-tok2+ctr+sm1+rot 73.468
 EleutherAI/pythia-2.8b 2048 K-ch4 9.956
 EleutherAI/pythia-2.8b 2048 K-ch3 10.227
 EleutherAI/pythia-2.8b 2048 K-ch2 11.953
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 232/272 [00:00<00:00, 2310.98it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2247.37it/s]
+HuggingFaceTB/SmolLM2-135M 512 fp+pctr 19.713
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+pctr 20.21
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+sm1+pctr 20.005
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+sm1+pctr+rot 20.118
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+pctr+rot 20.056
+HuggingFaceTB/SmolLM2-135M 512 K-tok3+sm1+pctr+rot 21.441
+HuggingFaceTB/SmolLM2-135M 512 K-tok2+sm0.5+pctr+rot 30.94
+HuggingFaceTB/SmolLM2-135M 512 K-tok2+sm1+pctr+rot 41.784
+HuggingFaceTB/SmolLM2-135M 512 fp 19.713
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+ctr+sm1+rot 20.123
+HuggingFaceTB/SmolLM2-135M 512 K-tok4+ctr+rot 19.95
+HuggingFaceTB/SmolLM2-135M 512 K-tok3+ctr+sm1+rot 22.167
+HuggingFaceTB/SmolLM2-135M 512 K-tok2+ctr+sm1+rot 52.382
+HuggingFaceTB/SmolLM2-135M 512 K-ch4 19.899
+HuggingFaceTB/SmolLM2-135M 512 K-ch3 20.906
+HuggingFaceTB/SmolLM2-135M 512 K-ch2 33.966
+HuggingFaceTB/SmolLM2-135M 2048 fp+pctr 13.73
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+pctr 14.136
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+sm1+pctr 14.016
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+sm1+pctr+rot 14.02
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+pctr+rot 13.988
+HuggingFaceTB/SmolLM2-135M 2048 K-tok3+sm1+pctr+rot 15.285
+HuggingFaceTB/SmolLM2-135M 2048 K-tok2+sm0.5+pctr+rot 23.031
+HuggingFaceTB/SmolLM2-135M 2048 K-tok2+sm1+pctr+rot 53.63
+HuggingFaceTB/SmolLM2-135M 2048 fp 13.73
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+ctr+sm1+rot 14.16
+HuggingFaceTB/SmolLM2-135M 2048 K-tok4+ctr+rot 13.951
+HuggingFaceTB/SmolLM2-135M 2048 K-tok3+ctr+sm1+rot 17.178
+HuggingFaceTB/SmolLM2-135M 2048 K-tok2+ctr+sm1+rot 92.104
+HuggingFaceTB/SmolLM2-135M 2048 K-ch4 13.857
+HuggingFaceTB/SmolLM2-135M 2048 K-ch3 14.699
+HuggingFaceTB/SmolLM2-135M 2048 K-ch2 25.196
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 103/290 [00:00<00:00, 1023.85it/s]Loading weights:  77%|███████▋  | 224/290 [00:00<00:00, 1116.60it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1145.33it/s]
+HuggingFaceTB/SmolLM2-360M 512 fp+pctr 14.812
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+pctr 15.323
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+sm1+pctr 15.188
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+sm1+pctr+rot 15.084
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+pctr+rot 15.008
+HuggingFaceTB/SmolLM2-360M 512 K-tok3+sm1+pctr+rot 16.133
+HuggingFaceTB/SmolLM2-360M 512 K-tok2+sm0.5+pctr+rot 23.084
+HuggingFaceTB/SmolLM2-360M 512 K-tok2+sm1+pctr+rot 25.916
+HuggingFaceTB/SmolLM2-360M 512 fp 14.812
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+ctr+sm1+rot 15.122
+HuggingFaceTB/SmolLM2-360M 512 K-tok4+ctr+rot 15.104
+HuggingFaceTB/SmolLM2-360M 512 K-tok3+ctr+sm1+rot 16.446
+HuggingFaceTB/SmolLM2-360M 512 K-tok2+ctr+sm1+rot 46.99
+HuggingFaceTB/SmolLM2-360M 512 K-ch4 14.967
+HuggingFaceTB/SmolLM2-360M 512 K-ch3 15.538
+HuggingFaceTB/SmolLM2-360M 512 K-ch2 23.035
+HuggingFaceTB/SmolLM2-360M 2048 fp+pctr 10.354
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+pctr 10.693
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+sm1+pctr 10.584
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+sm1+pctr+rot 10.587
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+pctr+rot 10.47
+HuggingFaceTB/SmolLM2-360M 2048 K-tok3+sm1+pctr+rot 11.391
+HuggingFaceTB/SmolLM2-360M 2048 K-tok2+sm0.5+pctr+rot 16.276
+HuggingFaceTB/SmolLM2-360M 2048 K-tok2+sm1+pctr+rot 19.406
+HuggingFaceTB/SmolLM2-360M 2048 fp 10.354
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+ctr+sm1+rot 10.657
+HuggingFaceTB/SmolLM2-360M 2048 K-tok4+ctr+rot 10.549
+HuggingFaceTB/SmolLM2-360M 2048 K-tok3+ctr+sm1+rot 12.098
+HuggingFaceTB/SmolLM2-360M 2048 K-tok2+ctr+sm1+rot 89.944
+HuggingFaceTB/SmolLM2-360M 2048 K-ch4 10.45
+HuggingFaceTB/SmolLM2-360M 2048 K-ch3 10.861
+HuggingFaceTB/SmolLM2-360M 2048 K-ch2 16.946
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (276404 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:43,  6.72it/s]Loading weights:  94%|█████████▍| 274/290 [00:00<00:00, 1316.59it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1135.77it/s]
+Qwen/Qwen2.5-0.5B 512 fp+pctr 15.986
+Qwen/Qwen2.5-0.5B 512 K-tok4+pctr 16.533
+Qwen/Qwen2.5-0.5B 512 K-tok4+sm1+pctr 16.385
+Qwen/Qwen2.5-0.5B 512 K-tok4+sm1+pctr+rot 16.367
+Qwen/Qwen2.5-0.5B 512 K-tok4+pctr+rot 16.391
+Qwen/Qwen2.5-0.5B 512 K-tok3+sm1+pctr+rot 17.803
+Qwen/Qwen2.5-0.5B 512 K-tok2+sm0.5+pctr+rot 36.248
+Qwen/Qwen2.5-0.5B 512 K-tok2+sm1+pctr+rot 37.919
+Qwen/Qwen2.5-0.5B 512 fp 15.986
+Qwen/Qwen2.5-0.5B 512 K-tok4+ctr+sm1+rot 16.447
+Qwen/Qwen2.5-0.5B 512 K-tok4+ctr+rot 21.776
+Qwen/Qwen2.5-0.5B 512 K-tok3+ctr+sm1+rot 18.495
+Qwen/Qwen2.5-0.5B 512 K-tok2+ctr+sm1+rot 91.305
+Qwen/Qwen2.5-0.5B 512 K-ch4 16.117
+Qwen/Qwen2.5-0.5B 512 K-ch3 17.012
+Qwen/Qwen2.5-0.5B 512 K-ch2 31.851
+Qwen/Qwen2.5-0.5B 2048 fp+pctr 11.592
+Qwen/Qwen2.5-0.5B 2048 K-tok4+pctr 12.045
+Qwen/Qwen2.5-0.5B 2048 K-tok4+sm1+pctr 11.879
+Qwen/Qwen2.5-0.5B 2048 K-tok4+sm1+pctr+rot 11.842
+Qwen/Qwen2.5-0.5B 2048 K-tok4+pctr+rot 11.848
+Qwen/Qwen2.5-0.5B 2048 K-tok3+sm1+pctr+rot 12.911
+Qwen/Qwen2.5-0.5B 2048 K-tok2+sm0.5+pctr+rot 33.872
+Qwen/Qwen2.5-0.5B 2048 K-tok2+sm1+pctr+rot 33.868
+Qwen/Qwen2.5-0.5B 2048 fp 11.592
+Qwen/Qwen2.5-0.5B 2048 K-tok4+ctr+sm1+rot 12.146
+Qwen/Qwen2.5-0.5B 2048 K-tok4+ctr+rot 16.477
+Qwen/Qwen2.5-0.5B 2048 K-tok3+ctr+sm1+rot 14.848
+Qwen/Qwen2.5-0.5B 2048 K-tok2+ctr+sm1+rot 191.224
+Qwen/Qwen2.5-0.5B 2048 K-ch4 11.71
+Qwen/Qwen2.5-0.5B 2048 K-ch3 12.296
+Qwen/Qwen2.5-0.5B 2048 K-ch2 21.926
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 1730.28it/s]
+EleutherAI/pythia-70m 512 K-tok2+ctr+sm0.5+rot 264.713
+EleutherAI/pythia-70m 2048 K-tok2+ctr+sm0.5+rot 384.257
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 2011.52it/s]
+EleutherAI/pythia-160m 512 K-tok2+ctr+sm0.5+rot 552.058
+EleutherAI/pythia-160m 2048 K-tok2+ctr+sm0.5+rot 1233.198
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:  45%|████▌     | 132/292 [00:00<00:00, 1238.02it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 1429.90it/s]
+EleutherAI/pythia-410m 512 K-tok2+ctr+sm0.5+rot 206.98
+EleutherAI/pythia-410m 2048 K-tok2+ctr+sm0.5+rot 383.585
+Loading weights:   0%|          | 0/196 [00:00<?, ?it/s]Loading weights:   1%|          | 1/196 [00:00<00:41,  4.70it/s]Loading weights:  41%|████▏     | 81/196 [00:00<00:00, 324.00it/s]Loading weights:  66%|██████▌   | 129/196 [00:00<00:00, 364.65it/s]Loading weights:  89%|████████▉ | 175/196 [00:00<00:00, 348.55it/s]Loading weights: 100%|██████████| 196/196 [00:00<00:00, 314.79it/s]
+EleutherAI/pythia-1b 512 K-tok2+ctr+sm0.5+rot 22.442
+EleutherAI/pythia-1b 2048 K-tok2+ctr+sm0.5+rot 19.811
+Loading weights:   0%|          | 0/292 [00:00<?, ?it/s]Loading weights:   0%|          | 1/292 [00:00<00:51,  5.61it/s]Loading weights:  25%|██▍       | 72/292 [00:00<00:00, 303.79it/s]Loading weights:  38%|███▊      | 110/292 [00:00<00:00, 317.35it/s]Loading weights:  50%|█████     | 146/292 [00:00<00:00, 307.79it/s]Loading weights:  62%|██████▏   | 180/292 [00:00<00:00, 285.71it/s]Loading weights:  74%|███████▍  | 217/292 [00:00<00:00, 308.22it/s]Loading weights:  87%|████████▋ | 254/292 [00:00<00:00, 315.40it/s]Loading weights: 100%|██████████| 292/292 [00:00<00:00, 302.21it/s]
+EleutherAI/pythia-1.4b 512 K-tok2+ctr+sm0.5+rot 23.533
+EleutherAI/pythia-1.4b 2048 K-tok2+ctr+sm0.5+rot 22.332
+Loading weights:   0%|          | 0/388 [00:00<?, ?it/s]Loading weights:   0%|          | 1/388 [00:00<02:29,  2.58it/s]Loading weights:  15%|█▌        | 60/388 [00:00<00:02, 146.69it/s]Loading weights:  22%|██▏       | 86/388 [00:00<00:01, 171.73it/s]Loading weights:  29%|██▊       | 111/388 [00:00<00:01, 185.89it/s]Loading weights:  35%|███▍      | 135/388 [00:00<00:01, 189.59it/s]Loading weights:  41%|████      | 158/388 [00:00<00:01, 186.72it/s]Loading weights:  46%|████▌     | 179/388 [00:01<00:01, 189.86it/s]Loading weights:  52%|█████▏    | 200/388 [00:01<00:01, 181.38it/s]Loading weights:  57%|█████▋    | 220/388 [00:01<00:00, 185.17it/s]Loading weights:  62%|██████▏   | 240/388 [00:01<00:00, 187.53it/s]Loading weights:  67%|██████▋   | 260/388 [00:01<00:00, 188.13it/s]Loading weights:  73%|███████▎  | 284/388 [00:01<00:00, 188.54it/s]Loading weights:  79%|███████▉  | 308/388 [00:01<00:00, 200.32it/s]Loading weights:  85%|████████▍ | 329/388 [00:01<00:00, 181.00it/s]Loading weights:  90%|█████████ | 350/388 [00:02<00:00, 186.93it/s]Loading weights:  96%|█████████▌| 372/388 [00:02<00:00, 158.10it/s]Loading weights: 100%|██████████| 388/388 [00:02<00:00, 169.96it/s]
+EleutherAI/pythia-2.8b 512 K-tok2+ctr+sm0.5+rot 23.108
+EleutherAI/pythia-2.8b 2048 K-tok2+ctr+sm0.5+rot 28.149
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  70%|███████   | 191/272 [00:00<00:00, 1881.11it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 1847.11it/s]
+HuggingFaceTB/SmolLM2-135M 512 K-tok2+ctr+sm0.5+rot 42.26
+HuggingFaceTB/SmolLM2-135M 2048 K-tok2+ctr+sm0.5+rot 46.941
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 103/290 [00:00<00:00, 988.35it/s]Loading weights:  79%|███████▊  | 228/290 [00:00<00:00, 1134.65it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1128.64it/s]
+HuggingFaceTB/SmolLM2-360M 512 K-tok2+ctr+sm0.5+rot 30.103
+HuggingFaceTB/SmolLM2-360M 2048 K-tok2+ctr+sm0.5+rot 29.518
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (276404 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:55,  5.19it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1011.14it/s]
+Qwen/Qwen2.5-0.5B 512 K-tok2+ctr+sm0.5+rot 46.59
+Qwen/Qwen2.5-0.5B 2048 K-tok2+ctr+sm0.5+rot 84.058

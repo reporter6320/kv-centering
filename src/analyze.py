@@ -433,14 +433,32 @@ def table_ctx():
     open(os.path.join(PAP, "tab_ctx.tex"), "w").write(tex)
 
 
-def table_pctr():
-    """Constant vs position-aware centering, all Pythia sizes, 512 and 2048 tokens."""
-    rows = load("G_ppl.jsonl")
-    if not rows:
+def pctr_grid():
+    G = {}
+    for r in load("G_ppl.jsonl"):
+        G[(r["model"].split("/")[-1], r["seq"], r["cfg"])] = r["ppl"]
+    return G
+
+
+def pctr_cell(G, m, seq, b, kind):
+    """kind: ch / const / pos. 4 and 3 bits use smoothing alpha=1; 2 bits the better of alpha 0.5 and 1."""
+    if kind == "ch":
+        return G.get((m, seq, f"K-ch{b}"))
+    alphas = ("sm1",) if b > 2 else ("sm1", "sm0.5")
+    names = [f"K-tok{b}+ctr+{a}+rot" if kind == "const" else f"K-tok{b}+{a}+pctr+rot" for a in alphas]
+    vals = [G[(m, seq, n)] for n in names if (m, seq, n) in G]
+    return min(vals) if len(vals) == len(names) else None
+
+
+PCTR_PYTHIA = [f"pythia-{s}" for s in SIZES]
+PCTR_OTHER = ["SmolLM2-135M", "SmolLM2-360M", "Qwen2.5-0.5B"]
+
+
+def table_pctr(models=PCTR_PYTHIA, fname="tab_pctr.tex", label=lambda m: m.split("-")[-1].upper()):
+    """Constant vs position-aware centering at 512 and 2048 tokens."""
+    G = pctr_grid()
+    if not G:
         return
-    t = defaultdict(dict)
-    for r in rows:
-        t[(size_of(r["model"]), r["seq"])][r["cfg"]] = r["ppl"]
 
     def f(v, bold=False):
         if v is None:
@@ -448,25 +466,23 @@ def table_pctr():
         x = f"{v:.2f}" if v < 30 else (f"{v:.1f}" if v < 1000 else f"{v/1000:.1f}k")
         return f"\\textbf{{{x}}}" if bold else x
 
-    groups = [(b, [f"K-ch{b}", f"K-tok{b}+ctr+sm1+rot", f"K-tok{b}+sm1+pctr+rot"]) for b in (4, 3, 2)]
     out = ["& & & \\multicolumn{3}{c}{4 bit} & \\multicolumn{3}{c}{3 bit} & \\multicolumn{3}{c}{2 bit} \\\\",
            "\\cmidrule(lr){4-6}\\cmidrule(lr){7-9}\\cmidrule(lr){10-12}",
-           "Pythia & ctx & fp16 & " + " & ".join(["ch.", "const.", "pos."] * 3) + " \\\\", "\\midrule"]
-    for sz in SIZES:
+           "Model & ctx & fp16 & " + " & ".join(["ch.", "const.", "pos."] * 3) + " \\\\", "\\midrule"]
+    for m in models:
         for seq in (512, 2048):
-            row = t.get((sz, seq))
-            if not row:
+            if (m, seq, "fp") not in G:
                 continue
-            cells = [f(row.get("fp"))]
-            for b, (ch, cc, pc) in groups:
-                vals = [row.get(ch), row.get(cc), row.get(pc)]
+            cells = [f(G[(m, seq, "fp")])]
+            for b in (4, 3, 2):
+                vals = [pctr_cell(G, m, seq, b, k) for k in ("ch", "const", "pos")]
                 best = min((v for v in vals if v is not None), default=None)
                 cells += [f(v, v is not None and v == best) for v in vals]
-            out.append((sz.upper() if seq == 512 else "") + f" & {seq} & " + " & ".join(cells) + " \\\\")
-        if sz != SIZES[-1]:
+            out.append((label(m) if seq == 512 else "") + f" & {seq} & " + " & ".join(cells) + " \\\\")
+        if m != models[-1]:
             out.append("\\addlinespace[2pt]")
     tex = "\\begin{tabular}{lrr" + "rrr" * 3 + "}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n"
-    open(os.path.join(PAP, "tab_pctr.tex"), "w").write(tex)
+    open(os.path.join(PAP, fname), "w").write(tex)
 
 
 def summary(A, As, B, Bs):
@@ -563,26 +579,28 @@ def macros(A, As, B, Bs, Cp, Cs):
     M.setdefault("JOINTTEXT", "")
     M["CODEURL"] = "https://codeberg.org/Nanometer3281/kv-centering"
     # position-aware centering (results/G_ppl.jsonl)
-    G = {}
-    for r in load("G_ppl.jsonl"):
-        G[(size_of(r["model"]), r["seq"], r["cfg"])] = r["ppl"]
+    G = pctr_grid()
     if G:
         cells, ex = 0, {2: [], 3: [], 4: []}
-        for (sz, seq, cfg), v in G.items():
-            for b in (2, 3, 4):
-                if cfg == f"K-tok{b}+sm1+pctr+rot" and (sz, seq, f"K-tok{b}+ctr+sm1+rot") in G:
-                    c, fp = G[(sz, seq, f"K-tok{b}+ctr+sm1+rot")], G[(sz, seq, "fp")]
-                    assert v < c, (sz, seq, b)
+        for m in PCTR_PYTHIA + PCTR_OTHER:
+            for seq in (512, 2048):
+                fp = G.get((m, seq, "fp"))
+                for b in (2, 3, 4):
+                    c, p = pctr_cell(G, m, seq, b, "const"), pctr_cell(G, m, seq, b, "pos")
+                    if None in (fp, c, p):
+                        continue
+                    assert p < c, (m, seq, b)
                     cells += 1
-                    ex[b].append((c - fp) / (v - fp))
+                    if m in PCTR_PYTHIA:
+                        ex[b].append((c - fp) / (p - fp))
         M["PCTRCELLS"] = str(cells)
         M["PCTRTWO"] = f"{min(ex[2]):.1f}--{max(ex[2]):.1f}$\\times$"
         M["PCTRTHREE"] = f"{min(ex[3]):.1f}--{max(ex[3]):.1f}$\\times$"
-        gaps = [G[(sz, q, "K-tok4+sm1+pctr+rot")] / G[(sz, q, "K-ch4")] - 1
+        gaps = [pctr_cell(G, f"pythia-{sz}", q, 4, "pos") / G[(f"pythia-{sz}", q, "K-ch4")] - 1
                 for sz in ("1b", "1.4b", "2.8b") for q in (512, 2048)]
         M["PCTRFOURBIG"] = f"{100 * max(gaps):.1f}"
-        g = G.get(("2.8b", 2048, "K-tok2+sm1+pctr+rot")), G.get(("2.8b", 2048, "K-ch2"))
-        M["PCTRTWOBIGL"] = f"{100 * (g[0] / g[1] - 1):.1f}\\%" if None not in g else "--"
+        p, c = pctr_cell(G, "pythia-2.8b", 2048, 2, "pos"), G.get(("pythia-2.8b", 2048, "K-ch2"))
+        M["PCTRTWOBIGL"] = f"{100 * (p / c - 1):.1f}\\%" if None not in (p, c) else "--"
     with open(os.path.join(PAP, "macros.tex"), "w") as f:
         for k, v in M.items():
             f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
@@ -641,5 +659,6 @@ if __name__ == "__main__":
     table_calib()
     table_ctx()
     table_pctr()
+    table_pctr(PCTR_OTHER, "tab_pctr_other.tex", lambda m: m)
     sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))

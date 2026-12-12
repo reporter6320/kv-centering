@@ -28,6 +28,7 @@ CFGS = [C(center_pos=True),
         C(), C("tok", 4, center_k=True, smooth_k=1, rotate_k=True), C("tok", 4, center_k=True, rotate_k=True),
         C("tok", 3, center_k=True, smooth_k=1, rotate_k=True),
         C("tok", 2, center_k=True, smooth_k=1, rotate_k=True),
+        C("tok", 2, center_k=True, smooth_k=0.5, rotate_k=True),
         C("ch", 4), C("ch", 3), C("ch", 2)]
 MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-160m", "EleutherAI/pythia-410m",
           "EleutherAI/pythia-1b", "EleutherAI/pythia-1.4b", "EleutherAI/pythia-2.8b"]

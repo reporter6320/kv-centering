@@ -132,8 +132,11 @@ def hadamard(d: int, device=None) -> torch.Tensor:
 
 
 def _rope(module, T, device):
-    """cos/sin [T, rot] of GPT-NeoX partial rotary embedding (positions 0..T-1)."""
-    rot = module.rotary_ndims
+    """cos/sin [T, rot] of the default (rotate-half) rotary embedding, positions 0..T-1.
+
+    GPT-NeoX rotates the first `rotary_ndims` channels; Llama/Qwen2 rotate the whole head.
+    """
+    rot = getattr(module, "rotary_ndims", None) or module.head_dim
     rp = getattr(module.config, "rope_parameters", None) or {}
     theta = rp.get("rope_theta", getattr(module.config, "rope_theta", 10000.0))
     inv = 1.0 / (theta ** (torch.arange(0, rot, 2, device=device).float() / rot))

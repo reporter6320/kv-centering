@@ -24,10 +24,11 @@ per-token quantizer spends its whole range on it.
   (about 2% at 2048-token context).
 - **Position-aware centering.** RoPE rotates part of the offset, so subtract it as an exact function of
   position (`R_t·μ̃`, added back after dequantization; nothing stored per token). Better than constant
-  centering in all 36 cells (6 sizes × 2 context lengths × 3 bit widths): 4-bit per-token keys within 0.7%
-  of per-channel at 512 and 2048 tokens on Pythia-1B/1.4B/2.8B, and 2-bit excess perplexity cut 2.9–16.3×.
-  At 2 bits and 512 tokens, per-token keys now *beat* per-channel on Pythia-70M, 1B and 1.4B; per-channel
-  still wins at 2 bits on 160M/410M and at 2048 tokens.
+  centering in all 54 matched settings (9 models × 512/2048 tokens × 4/3/2 bits). 4-bit per-token keys come
+  within 0.7% of per-channel on Pythia-1B/1.4B/2.8B at both lengths; on Qwen2.5 it cuts the 4-bit gap from
+  21.8 to 16.4 perplexity (per-channel 16.1). At 2 bits, per-token keys now *beat* per-channel on 5 of 9
+  models (Pythia-70M/1B/1.4B, SmolLM2-135M/360M) for at least one context length; per-channel still wins on
+  Pythia-160M/410M, Qwen2.5 and at 2048 tokens on Pythia-1.4B/2.8B.
 - A roofline model (A100/H100 datasheet numbers): at 32k context the KV cache is 95% of decode traffic,
   and a 4-bit cache roughly triples throughput.
 

@@ -169,26 +169,37 @@ Section~\ref{sec:pctr} removes the drift at its source.
 \label{sec:pctr}
 A constant post-RoPE mean misses the part of the offset that RoPE rotates.
 Position-aware centering (\S\ref{sec:setup}) subtracts that part too, as an exact function of position.
-Table~\ref{tab:pctr} compares it with constant centering under the same smoothing ($\alpha{=}1$) and rotation, on all six Pythia sizes, at 512 and 2048 tokens, with calibration on 512-token windows as before.
-It is better than constant centering in every one of the \PCTRCELLS{} cells, and the improvement grows as the bit width falls: at 2 bits the excess perplexity over fp16 shrinks by \PCTRTWO, at 3 bits by \PCTRTHREE.
+Table~\ref{tab:pctr} compares it with constant centering under the same smoothing and rotation, on all six Pythia sizes, at 512 and 2048 tokens, with calibration on 512-token windows as before; Table~\ref{tab:pctr_other} repeats this for SmolLM2 and Qwen2.5, which apply RoPE to every channel and use grouped-query attention.
+Position-aware centering is better than constant centering in all \PCTRCELLS{} matched comparisons (9 models $\times$ 2 context lengths $\times$ 3 bit widths), and on Pythia the improvement grows as the bit width falls: the excess perplexity over fp16 shrinks by 1.0--4.4$\times$ at 4 bits, \PCTRTHREE{} at 3 bits and \PCTRTWO{} at 2 bits.
+(Outside the matched set it is not universal: with rotation but no smoothing, SmolLM2-135M is slightly better with constant centering, 19.95 vs 20.06.)
 
 \emph{4 bits.} On Pythia-1B, 1.4B and 2.8B, 4-bit per-token keys come within \PCTRFOURBIG\% of per-channel perplexity at both context lengths, so the long-context gap of \S\ref{sec:ctx} disappears on these models.
 On Pythia-1B, position-aware centering with rotation alone (no smoothing) is slightly \emph{better} than per-channel quantization (13.08 vs 13.13 at 2048 tokens; 18.25 vs 18.31 at 512, against an fp16 perplexity of 18.25).
-On the small models the gain at 4 bits is modest (Pythia-410M at 2048 tokens: 22.75 $\to$ 21.30, per-channel 18.59): their remaining gap is not offset.
+The largest effect at 4 bits is on Qwen2.5-0.5B, whose rotary channels carry much of its offset: with rotation and no smoothing, perplexity drops from 21.78 to 16.39 at 512 tokens and from 16.48 to 11.85 at 2048 (per-channel 16.12 and 11.71), and position-aware centering alone gives 16.53 where constant centering gave 27.6.
+On the small Pythia models the gain at 4 bits is modest (Pythia-410M at 2048 tokens: 22.75 $\to$ 21.30, per-channel 18.59): their remaining gap is not offset.
 
-\emph{2 bits.} Here the change is qualitative.
-Constant-centred 2-bit per-token keys are unusable on every size (perplexity $2$--$74\times$ fp16).
-With position-aware centering, 2-bit per-token keys \emph{beat} 2-bit per-channel quantization at 512 tokens on Pythia-70M (158.8 vs 169.6), 1B (20.45 vs 21.09) and 1.4B (20.28 vs 20.47), and are 5\% behind on 2.8B (17.66 vs 16.80, from 51.5 with constant centering).
-At 2048 tokens per-channel quantization keeps an edge (1.2\% on 1B, 8.6\% on 1.4B, \PCTRTWOBIGL{} on 2.8B), and on 160M and 410M it remains far ahead at 2 bits at both lengths.
-Thus most of what looked like per-token quantization's intrinsic weakness at low bit widths in \S\ref{sec:fix} was offset that a constant mean could not capture.
+\emph{2 bits.} Here we report, for both centering methods, the better of smoothing strengths $\alpha\in\{0.5,1\}$.
+With position-aware centering, 2-bit per-token keys \emph{beat} 2-bit per-channel quantization on five of the nine models for at least one context length: Pythia-70M (158.8 vs 169.6), 1B (20.04 vs 21.09) and 1.4B (20.28 vs 20.47) at 512 tokens, Pythia-1B at 2048 tokens (14.68 vs 15.39), SmolLM2-135M at both lengths (30.9 vs 34.0 and 23.0 vs 25.2), and SmolLM2-360M at 2048 tokens (16.28 vs 16.95; a tie at 512).
+With constant centering, 2-bit per-token keys never beat per-channel quantization.
+Per-channel quantization keeps the edge on Pythia-1.4B and 2.8B at 2048 tokens (8.6\% and \PCTRTWOBIGL{}), on Qwen2.5 (14\% and 55\%), and by a wide margin on Pythia-160M and 410M.
+So much of what looked like per-token quantization's intrinsic weakness at low bit widths in \S\ref{sec:fix} was offset that a constant mean could not capture; what remains is concentrated in the small Pythia models and in Qwen2.5.
 
 \begin{table}[t]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{3.2pt}
-  \caption{\textbf{Position-aware centering.} WikiText-2 perplexity with quantized keys (values fp16), Pythia final checkpoints, at 512- and 2048-token windows. ``ch.'': per-channel (KIVI-style); ``const.'': per-token with constant centering, smoothing ($\alpha{=}1$) and rotation; ``pos.'': per-token with position-aware centering and the same smoothing and rotation. Bold: best of the three at each bit width. Calibration on $16\times512$ training tokens throughout.}
+  \caption{\textbf{Position-aware centering.} WikiText-2 perplexity with quantized keys (values fp16), Pythia final checkpoints, at 512- and 2048-token windows. ``ch.'': per-channel (KIVI-style); ``const.'': per-token with constant centering, smoothing ($\alpha{=}1$) and rotation; ``pos.'': per-token with position-aware centering and the same smoothing and rotation. At 2 bits each per-token method uses the better of $\alpha\in\{0.5,1\}$. Bold: best of the three at each bit width. Calibration on $16\times512$ training tokens throughout.}
   \label{tab:pctr}
   \IfFileExists{tab_pctr.tex}{\input{tab_pctr}}{(pending)}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Position-aware centering on other model families} (full RoPE, grouped-query attention). Same setup and columns as Table~\ref{tab:pctr}.}
+  \label{tab:pctr_other}
+  \IfFileExists{tab_pctr_other.tex}{\input{tab_pctr_other}}{(pending)}
 \end{table}
 
 \subsection{Values, and the full cache}

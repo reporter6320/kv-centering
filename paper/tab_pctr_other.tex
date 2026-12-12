@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{4 bit} & \multicolumn{3}{c}{3 bit} & \multicolumn{3}{c}{2 bit} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+Model & ctx & fp16 & ch. & const. & pos. & ch. & const. & pos. & ch. & const. & pos. \\
+\midrule
+SmolLM2-135M & 512 & 19.71 & \textbf{19.90} & 20.12 & 20.12 & \textbf{20.91} & 22.17 & 21.44 & 34.0 & 42.3 & \textbf{30.9} \\
+ & 2048 & 13.73 & \textbf{13.86} & 14.16 & 14.02 & \textbf{14.70} & 17.18 & 15.29 & 25.20 & 46.9 & \textbf{23.03} \\
+\addlinespace[2pt]
+SmolLM2-360M & 512 & 14.81 & \textbf{14.97} & 15.12 & 15.08 & \textbf{15.54} & 16.45 & 16.13 & \textbf{23.03} & 30.1 & 23.08 \\
+ & 2048 & 10.35 & \textbf{10.45} & 10.66 & 10.59 & \textbf{10.86} & 12.10 & 11.39 & 16.95 & 29.52 & \textbf{16.28} \\
+\addlinespace[2pt]
+Qwen2.5-0.5B & 512 & 15.99 & \textbf{16.12} & 16.45 & 16.37 & \textbf{17.01} & 18.49 & 17.80 & \textbf{31.9} & 46.6 & 36.2 \\
+ & 2048 & 11.59 & \textbf{11.71} & 12.15 & 11.84 & \textbf{12.30} & 14.85 & 12.91 & \textbf{21.93} & 84.1 & 33.9 \\
+\bottomrule
+\end{tabular}
