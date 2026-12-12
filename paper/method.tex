@@ -26,6 +26,14 @@ For every layer and head we estimate, on 8{,}192 tokens of WikiText-2 \emph{trai
 \textbf{Centering} caches $k_t-\mu$; \textbf{smoothing} additionally caches $(k_t-\mu)/s$ with $s=\sigma^\alpha$ normalized to unit geometric mean per head, and scales $q$ by $s$.
 Both are fixed per model, add no per-token metadata, and leave the full-precision model bit-for-bit unchanged up to floating-point rounding (we verify identical fp perplexity).
 
+\paragraph{Position-aware centering.}
+On rotary channels the cached key is $k_t=R_t\tilde k_t$, where $\tilde k_t$ is the pre-RoPE key and $R_t$ the rotation for position $t$.
+A constant pre-RoPE offset $\tilde\mu=\mathbb{E}_t\tilde k_t$ therefore appears after RoPE as $R_t\tilde\mu$: it is a known function of position, not a constant, and a single post-RoPE mean only captures the slowly rotating channels.
+We estimate $\tilde\mu$ by undoing RoPE on the calibration keys, and cache $k_t-R_t\tilde\mu$ (with $\tilde\mu$ itself on the non-rotary channels).
+By \eqref{eq:shift} the non-rotary part needs no correction; the rotary part depends on $t$, so it is added back after dequantization, computed from the position alone, which is what a RoPE kernel already does.
+Nothing is stored per token, and the full-precision model is unchanged (fp32 perplexity identical to all printed digits).
+Smoothing scales are then computed from the position-centred keys, and when smoothing or rotation is applied, the added-back term passes through the same transform.
+
 \paragraph{Diagnostic: offset energy.}
 For a layer, let $\mu_{h}$ be the per-channel mean of the cached keys of head $h$ over all evaluation tokens.
 We report the \emph{offset share}

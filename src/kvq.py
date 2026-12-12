@@ -70,6 +70,7 @@ class KVConfig:
     smooth_k: float = 0.0  # alpha: divide key channels by std^alpha, multiply queries
     center_v: bool = False  # subtract calibrated value mean, add it back after attention
     rotate_k: bool = False  # random-sign Hadamard rotation of keys and queries (exact)
+    center_pos: bool = False  # position-aware centering: subtract R_t mu (rotary part added back)
     collect_stats: bool = False
 
     def name(self) -> str:
@@ -83,6 +84,8 @@ class KVConfig:
             name += "+ctr"
         if self.smooth_k:
             name += f"+sm{self.smooth_k:g}"
+        if self.center_pos:
+            name += "+pctr"
         if self.rotate_k:
             name += "+rot"
         if self.center_v:
@@ -99,6 +102,9 @@ class _State:
     k_center: dict = field(default_factory=dict)  # layer -> [H, D]
     k_scale: dict = field(default_factory=dict)  # layer -> [H, D] channel std
     v_center: dict = field(default_factory=dict)  # layer -> [H, D]
+    p_mean: dict = field(default_factory=dict)  # layer -> [H, D] mean of un-rotated keys
+    p_scale: dict = field(default_factory=dict)  # layer -> [H, D] std of position-centred keys
+    calib_pos: int = 0  # 1: accumulate p_mean, 2: accumulate residual variance
     calib: bool = False
 
 
@@ -123,6 +129,32 @@ def hadamard(d: int, device=None) -> torch.Tensor:
         sign = torch.randint(0, 2, (d,), generator=g).float() * 2 - 1
         _HAD[d] = (H * sign[None, :]) / d**0.5
     return _HAD[d]
+
+
+def _rope(module, T, device):
+    """cos/sin [T, rot] of GPT-NeoX partial rotary embedding (positions 0..T-1)."""
+    rot = module.rotary_ndims
+    rp = getattr(module.config, "rope_parameters", None) or {}
+    theta = rp.get("rope_theta", getattr(module.config, "rope_theta", 10000.0))
+    inv = 1.0 / (theta ** (torch.arange(0, rot, 2, device=device).float() / rot))
+    f = torch.outer(torch.arange(T, device=device).float(), inv)
+    emb = torch.cat([f, f], -1)
+    return emb.cos(), emb.sin(), rot
+
+
+def _rotate(x, cos, sin, inverse=False):
+    h = x.shape[-1] // 2
+    rh = torch.cat([-x[..., h:], x[..., :h]], -1)
+    return x * cos - rh * sin if inverse else x * cos + rh * sin
+
+
+def _pos_offset(module, mu, T, device):
+    """Offset of every position: R_t mu on rotary channels, mu elsewhere. [1, H, T, D]."""
+    cos, sin, rot = _rope(module, T, device)
+    H, D = mu.shape
+    off = mu[None, :, None, :].expand(1, H, T, D).clone()
+    off[..., :rot] = _rotate(off[..., :rot], cos, sin)
+    return off, rot
 
 
 # --------------------------------------------------------------------------- #
@@ -200,16 +232,45 @@ def kvq_attention(module, query, key, value, attention_mask, **kwargs):
         STATE.v_center[li] = STATE.v_center.get(li, 0.0) + value[:, :, 1:].float().sum(dim=(0, 2))
         acc2 = STATE.k_scale.setdefault(li, 0.0)
         STATE.k_scale[li] = acc2 + key[:, :, 1:].float().pow(2).sum(dim=(0, 2))
+    if STATE.calib_pos == 1:
+        cos, sin, rot = _rope(module, key.shape[2], key.device)
+        u = key.float().clone()
+        u[..., :rot] = _rotate(u[..., :rot], cos, sin, inverse=True)
+        a = STATE.p_mean.setdefault(li, [0.0, 0])
+        a[0] = a[0] + u[:, :, 1:].sum(dim=(0, 2))
+        a[1] += key.shape[0] * (key.shape[2] - 1)
+    elif STATE.calib_pos == 2:
+        off, _ = _pos_offset(module, STATE.p_mean[li], key.shape[2], key.device)
+        r = (key.float() - off)[:, :, 1:]
+        a = STATE.p_scale.setdefault(li, [0.0, 0])
+        a[0] = a[0] + r.pow(2).sum(dim=(0, 2))
+        a[1] += r.shape[0] * r.shape[2]
     if cfg.collect_stats:
         _collect(module, key, value)
+    addback = None
+    if cfg.center_pos:
+        # Subtract the position-dependent offset R_t mu. The non-rotary part is
+        # dropped for free (softmax shift invariance); the rotary part depends on
+        # t, so it is added back after dequantization. It is computed from the
+        # position alone: nothing is stored per token.
+        off, rot = _pos_offset(module, STATE.p_mean[li].to(key.device), key.shape[2], key.device)
+        # fp32 throughout so that subtract/add-back is exact also for bf16 models
+        orig = key.dtype
+        key, query = key.float(), query.float()
+        key = key - off
+        addback = torch.zeros_like(off)
+        addback[..., :rot] = off[..., :rot]
     if cfg.center_k:
         # Softmax is invariant to adding a vector c to every key: q.(k - c)
         # shifts all logits of a query by the same q.c. Nothing is added back.
         key = key - STATE.k_center[li][None, :, None, :].to(key.dtype)
     if cfg.smooth_k:
         # q.k = (q*s).(k/s): per-channel rescaling folded into the (uncached) query.
-        sc = STATE.k_scale[li].pow(cfg.smooth_k)[None, :, None, :].to(key.dtype)
+        base = STATE.p_scale[li] if cfg.center_pos else STATE.k_scale[li]
+        sc = base.pow(cfg.smooth_k)[None, :, None, :].to(key.dtype)
         key = key / sc
+        if addback is not None:
+            addback = addback / sc
         rep = query.shape[1] // key.shape[1]  # grouped-query attention
         query = query * (sc.repeat_interleave(rep, dim=1) if rep > 1 else sc)
     if cfg.rotate_k:
@@ -217,6 +278,8 @@ def kvq_attention(module, query, key, value, attention_mask, **kwargs):
         R = hadamard(key.shape[-1]).to(key.dtype)
         key = key @ R
         query = query @ R
+        if addback is not None:
+            addback = addback @ R
     if cfg.center_v:
         # attention weights sum to one, so sum_t a_t (v_t - c) + c is exact;
         # in deployment "+ c" folds into the output-projection bias.
@@ -226,6 +289,9 @@ def kvq_attention(module, query, key, value, attention_mask, **kwargs):
     if cfg.k_mode:
         kq = QUANTIZERS[cfg.k_mode](key[:, :, s:], cfg.k_bits, cfg.group).to(key.dtype)
         key = torch.cat([key[:, :, :s], kq], dim=2) if s else kq
+    if addback is not None:
+        key = (key + addback).to(orig)
+        query = query.to(orig)
     if cfg.v_mode:
         vq = QUANTIZERS[cfg.v_mode](value[:, :, s:], cfg.v_bits, cfg.group).to(value.dtype)
         value = torch.cat([value[:, :, :s], vq], dim=2) if s else vq
@@ -302,6 +368,24 @@ def calibrate_center(model, tokens: torch.Tensor, batch: int = 8) -> None:
         std = var.sqrt()
         sc[li] = std / std.log().mean(-1, keepdim=True).exp()
     STATE.k_scale = sc
+
+
+@torch.inference_mode()
+def calibrate_pos(model, tokens: torch.Tensor, batch: int = 4) -> None:
+    """Two passes: mean of un-rotated keys, then std of position-centred keys."""
+    STATE.p_mean, STATE.p_scale = {}, {}
+    for phase in (1, 2):
+        STATE.calib_pos = phase
+        for i in range(0, tokens.shape[0], batch):
+            model(tokens[i : i + batch])
+        if phase == 1:
+            STATE.p_mean = {li: a[0] / a[1] for li, a in STATE.p_mean.items()}
+    STATE.calib_pos = 0
+    sc = {}
+    for li, (sq, n) in STATE.p_scale.items():
+        std = (sq / n).clamp(min=1e-12).sqrt()
+        sc[li] = std / std.log().mean(-1, keepdim=True).exp()
+    STATE.p_scale = sc
 
 
 def load_calib_tokens(tokenizer, n_seq: int, seq_len: int) -> torch.Tensor:

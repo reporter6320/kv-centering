@@ -433,6 +433,42 @@ def table_ctx():
     open(os.path.join(PAP, "tab_ctx.tex"), "w").write(tex)
 
 
+def table_pctr():
+    """Constant vs position-aware centering, all Pythia sizes, 512 and 2048 tokens."""
+    rows = load("G_ppl.jsonl")
+    if not rows:
+        return
+    t = defaultdict(dict)
+    for r in rows:
+        t[(size_of(r["model"]), r["seq"])][r["cfg"]] = r["ppl"]
+
+    def f(v, bold=False):
+        if v is None:
+            return "--"
+        x = f"{v:.2f}" if v < 30 else (f"{v:.1f}" if v < 1000 else f"{v/1000:.1f}k")
+        return f"\\textbf{{{x}}}" if bold else x
+
+    groups = [(b, [f"K-ch{b}", f"K-tok{b}+ctr+sm1+rot", f"K-tok{b}+sm1+pctr+rot"]) for b in (4, 3, 2)]
+    out = ["& & & \\multicolumn{3}{c}{4 bit} & \\multicolumn{3}{c}{3 bit} & \\multicolumn{3}{c}{2 bit} \\\\",
+           "\\cmidrule(lr){4-6}\\cmidrule(lr){7-9}\\cmidrule(lr){10-12}",
+           "Pythia & ctx & fp16 & " + " & ".join(["ch.", "const.", "pos."] * 3) + " \\\\", "\\midrule"]
+    for sz in SIZES:
+        for seq in (512, 2048):
+            row = t.get((sz, seq))
+            if not row:
+                continue
+            cells = [f(row.get("fp"))]
+            for b, (ch, cc, pc) in groups:
+                vals = [row.get(ch), row.get(cc), row.get(pc)]
+                best = min((v for v in vals if v is not None), default=None)
+                cells += [f(v, v is not None and v == best) for v in vals]
+            out.append((sz.upper() if seq == 512 else "") + f" & {seq} & " + " & ".join(cells) + " \\\\")
+        if sz != SIZES[-1]:
+            out.append("\\addlinespace[2pt]")
+    tex = "\\begin{tabular}{lrr" + "rrr" * 3 + "}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n"
+    open(os.path.join(PAP, "tab_pctr.tex"), "w").write(tex)
+
+
 def summary(A, As, B, Bs):
     """Numbers quoted in the text, written to results/summary.json."""
     s = {}
@@ -583,5 +619,6 @@ if __name__ == "__main__":
             print(f"  {k} = {v}")
     table_calib()
     table_ctx()
+    table_pctr()
     sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))
