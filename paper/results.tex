@@ -202,6 +202,32 @@ So much of what looked like per-token quantization's intrinsic weakness at low b
   \IfFileExists{tab_pctr_other.tex}{\input{tab_pctr_other}}{(pending)}
 \end{table}
 
+\subsection{Beyond 2048 tokens}
+\label{sec:long}
+SmolLM2 (8k context) and Qwen2.5 (32k) allow longer windows than Pythia.
+Figure~\ref{fig:long} and Table~\ref{tab:long} extend the comparison to 4096 and 8192 tokens ($8\times4096$ and $4\times8192$ evaluation tokens), still with calibration on 512-token windows.
+With constant centering, 2-bit per-token keys get steadily worse with context: their perplexity relative to fp16 grows from $2$--$3\times$ at 512 tokens to $8.0\times$ (SmolLM2-135M), $7.5\times$ (SmolLM2-360M) and $23\times$ (Qwen2.5) at 8192, consistent with the rotary part of the offset drifting further from any single calibrated mean as positions grow.
+Position-aware centering removes most of this growth.
+On SmolLM2-360M it is flat (16.3, 16.2, 16.2 at 2048, 4096 and 8192 tokens) and matches or beats per-channel quantization at every length (16.18 vs 16.20 at 8192).
+On SmolLM2-135M it beats per-channel quantization up to 4096 tokens (24.0 vs 25.6) but not at 8192 (30.7 vs 24.4), and on Qwen2.5 it changes little (36.2 at 512 tokens, 39.9 at 8192) but stays well behind per-channel quantization (22.0).
+At 4 bits, position-aware centering with rotation stays within 0.6\%, 0.2\% and 1.2\% of per-channel perplexity at 8192 tokens on SmolLM2-135M, SmolLM2-360M and Qwen2.5; constant centering with rotation is 1.6\%, 1.2\% and 95\% behind (Qwen2.5: 21.9 vs 11.2), and naive per-token keys reach 98.2 on Qwen2.5.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/long.pdf}
+  \caption{\textbf{2-bit keys at longer context.} Perplexity relative to fp16 (log scale) for 2-bit per-token keys with constant or position-aware centering (both with smoothing $\alpha{=}0.5$ and rotation) and for 2-bit per-channel keys. Calibration on 512-token windows throughout. Constant centering degrades with context; position-aware centering does not, or much less.}
+  \label{fig:long}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{\textbf{Longer context}, WikiText-2 perplexity with quantized keys (values fp16). ``c.'': constant centering; ``p.'': position-aware centering; ``s.'': smoothing ($\alpha{=}1$ at 4 bits, $0.5$ at 2 bits); ``r.'': rotation. 2048-token rows use $8\times2048$ evaluation tokens, longer rows $32$k tokens. Bold: best quantized method per bit width.}
+  \label{tab:long}
+  \IfFileExists{tab_long.tex}{\input{tab_long}}{(pending)}
+\end{table}
+
 \subsection{A downstream check: LAMBADA}
 \label{sec:lambada}
 Perplexity averages over all tokens; LAMBADA~\cite{paperno2016lambada} instead asks for one hard prediction, the last word of a passage, which depends on long-range context.

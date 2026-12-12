@@ -1,0 +1,68 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 122/290 [00:00<00:00, 1193.47it/s]Loading weights:  83%|████████▎ | 242/290 [00:00<00:00, 1063.47it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1078.23it/s]
+HuggingFaceTB/SmolLM2-360M 4096 fp 10.408
+HuggingFaceTB/SmolLM2-360M 4096 K-tok4 10.944
+HuggingFaceTB/SmolLM2-360M 4096 K-tok4+ctr+sm1+rot 10.731
+HuggingFaceTB/SmolLM2-360M 4096 K-tok4+sm1+pctr+rot 10.656
+HuggingFaceTB/SmolLM2-360M 4096 K-tok4+pctr+rot 10.521
+HuggingFaceTB/SmolLM2-360M 4096 K-tok4+ctr+rot 10.594
+HuggingFaceTB/SmolLM2-360M 4096 K-ch4 10.501
+HuggingFaceTB/SmolLM2-360M 4096 K-tok2+ctr+sm0.5+rot 41.056
+HuggingFaceTB/SmolLM2-360M 4096 K-tok2+sm0.5+pctr+rot 16.167
+HuggingFaceTB/SmolLM2-360M 4096 K-ch2 17.178
+HuggingFaceTB/SmolLM2-360M 8192 fp 9.874
+HuggingFaceTB/SmolLM2-360M 8192 K-tok4 10.346
+HuggingFaceTB/SmolLM2-360M 8192 K-tok4+ctr+sm1+rot 10.33
+HuggingFaceTB/SmolLM2-360M 8192 K-tok4+sm1+pctr+rot 10.122
+HuggingFaceTB/SmolLM2-360M 8192 K-tok4+pctr+rot 9.983
+HuggingFaceTB/SmolLM2-360M 8192 K-tok4+ctr+rot 10.08
+HuggingFaceTB/SmolLM2-360M 8192 K-ch4 9.963
+HuggingFaceTB/SmolLM2-360M 8192 K-tok2+ctr+sm0.5+rot 74.217
+HuggingFaceTB/SmolLM2-360M 8192 K-tok2+sm0.5+pctr+rot 16.177
+HuggingFaceTB/SmolLM2-360M 8192 K-ch2 16.203
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (281891 > 8192). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/272 [00:00<?, ?it/s]Loading weights:  81%|████████  | 220/272 [00:00<00:00, 2199.37it/s]Loading weights: 100%|██████████| 272/272 [00:00<00:00, 2263.23it/s]
+HuggingFaceTB/SmolLM2-135M 4096 fp 13.753
+HuggingFaceTB/SmolLM2-135M 4096 K-tok4 14.635
+HuggingFaceTB/SmolLM2-135M 4096 K-tok4+ctr+sm1+rot 14.355
+HuggingFaceTB/SmolLM2-135M 4096 K-tok4+sm1+pctr+rot 14.021
+HuggingFaceTB/SmolLM2-135M 4096 K-tok4+pctr+rot 13.979
+HuggingFaceTB/SmolLM2-135M 4096 K-tok4+ctr+rot 14.045
+HuggingFaceTB/SmolLM2-135M 4096 K-ch4 13.894
+HuggingFaceTB/SmolLM2-135M 4096 K-tok2+ctr+sm0.5+rot 65.057
+HuggingFaceTB/SmolLM2-135M 4096 K-tok2+sm0.5+pctr+rot 24.027
+HuggingFaceTB/SmolLM2-135M 4096 K-ch2 25.566
+HuggingFaceTB/SmolLM2-135M 8192 fp 13.03
+HuggingFaceTB/SmolLM2-135M 8192 K-tok4 13.873
+HuggingFaceTB/SmolLM2-135M 8192 K-tok4+ctr+sm1+rot 13.835
+HuggingFaceTB/SmolLM2-135M 8192 K-tok4+sm1+pctr+rot 13.318
+HuggingFaceTB/SmolLM2-135M 8192 K-tok4+pctr+rot 13.248
+HuggingFaceTB/SmolLM2-135M 8192 K-tok4+ctr+rot 13.376
+HuggingFaceTB/SmolLM2-135M 8192 K-ch4 13.167
+HuggingFaceTB/SmolLM2-135M 8192 K-tok2+ctr+sm0.5+rot 104.599
+HuggingFaceTB/SmolLM2-135M 8192 K-tok2+sm0.5+pctr+rot 30.716
+HuggingFaceTB/SmolLM2-135M 8192 K-ch2 24.393
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (276404 > 131072). Running this sequence through the model will result in indexing errors
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:46,  6.20it/s]Loading weights:  84%|████████▍ | 245/290 [00:00<00:00, 1103.73it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 970.69it/s] 
+Qwen/Qwen2.5-0.5B 4096 fp 11.784
+Qwen/Qwen2.5-0.5B 4096 K-tok4 93.648
+Qwen/Qwen2.5-0.5B 4096 K-tok4+ctr+sm1+rot 12.617
+Qwen/Qwen2.5-0.5B 4096 K-tok4+sm1+pctr+rot 12.063
+Qwen/Qwen2.5-0.5B 4096 K-tok4+pctr+rot 12.016
+Qwen/Qwen2.5-0.5B 4096 K-tok4+ctr+rot 18.381
+Qwen/Qwen2.5-0.5B 4096 K-ch4 11.886
+Qwen/Qwen2.5-0.5B 4096 K-tok2+ctr+sm0.5+rot 168.504
+Qwen/Qwen2.5-0.5B 4096 K-tok2+sm0.5+pctr+rot 38.736
+Qwen/Qwen2.5-0.5B 4096 K-ch2 23.03
+Qwen/Qwen2.5-0.5B 8192 fp 11.13
+Qwen/Qwen2.5-0.5B 8192 K-tok4 98.157
+Qwen/Qwen2.5-0.5B 8192 K-tok4+ctr+sm1+rot 12.632
+Qwen/Qwen2.5-0.5B 8192 K-tok4+sm1+pctr+rot 11.407
+Qwen/Qwen2.5-0.5B 8192 K-tok4+pctr+rot 11.37
+Qwen/Qwen2.5-0.5B 8192 K-tok4+ctr+rot 21.916
+Qwen/Qwen2.5-0.5B 8192 K-ch4 11.234
+Qwen/Qwen2.5-0.5B 8192 K-tok2+ctr+sm0.5+rot 260.426
+Qwen/Qwen2.5-0.5B 8192 K-tok2+sm0.5+pctr+rot 39.904
+Qwen/Qwen2.5-0.5B 8192 K-ch2 22.011

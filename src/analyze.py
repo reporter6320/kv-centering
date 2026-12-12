@@ -537,6 +537,75 @@ def table_lambada():
     open(os.path.join(PAP, "tab_lambada.tex"), "w").write(tex)
 
 
+LONG_MODELS = ["SmolLM2-135M", "SmolLM2-360M", "Qwen2.5-0.5B"]
+LONG_COLS = [("fp", "fp16"), ("K-ch4", "ch."), ("K-tok4+ctr+rot", "c.+r."), ("K-tok4+pctr+rot", "p.+r."),
+             ("K-tok4+ctr+sm1+rot", "c.+s.+r."), ("K-tok4+sm1+pctr+rot", "p.+s.+r."),
+             ("K-ch2", "ch."), ("K-tok2+ctr+sm0.5+rot", "const."), ("K-tok2+sm0.5+pctr+rot", "pos.")]
+
+
+def table_long():
+    G = pctr_grid()
+    out = ["& & & \\multicolumn{5}{c}{4-bit keys} & \\multicolumn{3}{c}{2-bit keys} \\\\",
+           "\\cmidrule(lr){4-8}\\cmidrule(lr){9-11}",
+           "Model & ctx & " + " & ".join(l for _, l in LONG_COLS) + " \\\\", "\\midrule"]
+    any_row = False
+    for m in LONG_MODELS:
+        for seq in (2048, 4096, 8192):
+            if (m, seq, "fp") not in G:
+                continue
+            any_row = True
+            vals = [G.get((m, seq, c)) for c, _ in LONG_COLS]
+            cells = []
+            for k, v in enumerate(vals):
+                grp = range(1, 6) if 1 <= k <= 5 else (range(6, 9) if k >= 6 else [])
+                best = min((vals[j] for j in grp if vals[j] is not None), default=None)
+                if v is None:
+                    cells.append("--")
+                    continue
+                x = f"{v:.2f}" if v < 100 else f"{v:.0f}"
+                cells.append(f"\\textbf{{{x}}}" if k and v == best else x)
+            out.append((m if seq == 2048 else "") + f" & {seq} & " + " & ".join(cells) + " \\\\")
+        if m != LONG_MODELS[-1]:
+            out.append("\\addlinespace[2pt]")
+    if not any_row:
+        return
+    tex = "\\begin{tabular}{lr" + "r" * len(LONG_COLS) + "}\n\\toprule\n" + "\n".join(out) + "\n\\bottomrule\n\\end{tabular}\n"
+    open(os.path.join(PAP, "tab_long.tex"), "w").write(tex)
+
+
+def fig_long():
+    """2-bit keys vs context length: constant vs position-aware centering vs per-channel."""
+    G = pctr_grid()
+    models = [m for m in LONG_MODELS if (m, 8192, "K-ch2") in G]
+    if not models:
+        return
+    series = [("K-tok2+ctr+sm0.5+rot", "per-token, constant centering", C2, "o", "-"),
+              ("K-tok2+sm0.5+pctr+rot", "per-token, position-aware", C1, "s", "-"),
+              ("K-ch2", "per-channel", C3, "^", "--")]
+    fig, axes = plt.subplots(1, len(models), figsize=(6.9, 2.3), sharey=True)
+    for ax, m in zip(axes, models):
+        seqs = [q for q in (512, 2048, 4096, 8192) if (m, q, "fp") in G]
+        for cfg, lab, col, mk, ls in series:
+            xs = [q for q in seqs if (m, q, cfg) in G]
+            ax.plot(xs, [G[(m, q, cfg)] / G[(m, q, "fp")] for q in xs], color=col, marker=mk, ls=ls, label=lab)
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_xticks(seqs)
+        ax.set_xticklabels([str(q) for q in seqs])
+        ax.minorticks_off()
+        ax.set_title(m, fontsize=8, color=INK)
+        ax.set_xlabel("context length (tokens)")
+    axes[0].set_ylabel("2-bit perplexity / fp16")
+    yt = [1, 1.5, 2, 3, 5, 8, 13, 20]
+    axes[0].set_yticks(yt)
+    axes[0].set_yticklabels([f"{t:g}" for t in yt])
+    axes[0].legend(loc="upper left", fontsize=7)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "long.pdf"))
+    fig.savefig(os.path.join(FIG, "long.png"), dpi=200)
+    plt.close(fig)
+
+
 def summary(A, As, B, Bs):
     """Numbers quoted in the text, written to results/summary.json."""
     s = {}
@@ -713,5 +782,7 @@ if __name__ == "__main__":
     table_pctr()
     table_pctr(PCTR_OTHER, "tab_pctr_other.tex", lambda m: m)
     table_lambada()
+    table_long()
+    fig_long()
     sync_paper_figures()
     print("ok", len(A), len(As), len(B), len(Bs))

@@ -30,6 +30,14 @@ CFGS = [C(center_pos=True),
         C("tok", 2, center_k=True, smooth_k=1, rotate_k=True),
         C("tok", 2, center_k=True, smooth_k=0.5, rotate_k=True),
         C("ch", 4), C("ch", 3), C("ch", 2)]
+# Reduced set for 4096/8192-token windows (LONG=1)
+CFGS_LONG = [C(), C("tok", 4), C("tok", 4, center_k=True, smooth_k=1, rotate_k=True),
+             C("tok", 4, center_pos=True, smooth_k=1, rotate_k=True), C("tok", 4, center_pos=True, rotate_k=True),
+             C("tok", 4, center_k=True, rotate_k=True), C("ch", 4),
+             C("tok", 2, center_k=True, smooth_k=0.5, rotate_k=True),
+             C("tok", 2, center_pos=True, smooth_k=0.5, rotate_k=True), C("ch", 2)]
+N_SEQ = {512: 32, 2048: 8, 4096: 8, 8192: 4}
+BATCH = {512: 8, 2048: 2, 4096: 1, 8192: 1}
 MODELS = ["EleutherAI/pythia-70m", "EleutherAI/pythia-160m", "EleutherAI/pythia-410m",
           "EleutherAI/pythia-1b", "EleutherAI/pythia-1.4b", "EleutherAI/pythia-2.8b"]
 
@@ -42,6 +50,8 @@ def done():
 
 if __name__ == "__main__":
     seqs = [int(s) for s in os.environ.get("SEQS", "512,2048").split(",")]
+    if os.environ.get("LONG"):
+        CFGS = CFGS_LONG
     for name in sys.argv[1:] or MODELS:
         todo = [(s, c) for s in seqs for c in CFGS if (name, s, c.name()) not in done()]
         if not todo:
@@ -53,9 +63,9 @@ if __name__ == "__main__":
         kvq.calibrate_center(m, cal)
         kvq.calibrate_pos(m, cal)
         for s in seqs:
-            ev = kvq.load_eval_tokens(tok, 32 if s == 512 else 8, s)
+            ev = kvq.load_eval_tokens(tok, N_SEQ[s], s)
             for c in [c for (ss, c) in todo if ss == s]:
-                p = kvq.perplexity(m, ev, c, batch=8 if s == 512 else 2)
+                p = kvq.perplexity(m, ev, c, batch=BATCH[s])
                 with open(OUT, "a") as f:
                     f.write(json.dumps({"model": name, "cfg": c.name(), "ppl": p, "seq": s}) + "\n")
                 print(name, s, c.name(), round(p, 3), flush=True)

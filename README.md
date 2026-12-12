@@ -34,6 +34,9 @@ per-token quantizer spends its whole range on it.
   rotate, 4-bit per-token keys are indistinguishable from per-channel on all six models tested. At 2 bits it
   beats constant centering by 5–18 points on Pythia/SmolLM2 and matches per-channel on Pythia-1B/1.4B and
   SmolLM2-360M; on Qwen2.5 and Pythia-2.8B per-channel stays ahead.
+- **Up to 8192 tokens (SmolLM2, Qwen2.5).** With constant centering, 2-bit per-token keys degrade steadily with
+  context (8× fp16 perplexity on SmolLM2, 23× on Qwen2.5 at 8192). Position-aware centering stays flat on
+  SmolLM2-360M and matches per-channel there at every length; at 4 bits it is within 0.2–1.2% of per-channel at 8192.
 - A roofline model (A100/H100 datasheet numbers): at 32k context the KV cache is 95% of decode traffic,
   and a 4-bit cache roughly triples throughput.
 

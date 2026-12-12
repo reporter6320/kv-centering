@@ -48,4 +48,4 @@ We use the Pythia suite~\cite{biderman2023pythia} (GPT-NeoX architecture, rotary
 Pythia-2.8B is run with bf16 weights (quantizers and statistics stay in fp32), and since its head dimension of 80 is not a multiple of 64, its per-token groups span the whole head and its rotation is a fixed random orthogonal matrix instead of a Hadamard matrix.
 Perplexity is measured on the first $32\times512$ tokens of WikiText-2 test~\cite{merity2017wikitext}, in non-overlapping 512-token windows, in fp32 on CPU.
 Calibration data is disjoint from evaluation data.
-All code runs on a 4-core CPU; the full study takes about sixteen hours of wall-clock time, almost all of it in perplexity evaluation.
+All code runs on a 4-core CPU; the full study takes about eighteen hours of wall-clock time, almost all of it in perplexity evaluation.
