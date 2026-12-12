@@ -1,0 +1,6 @@
+torch==2.15.0
+transformers==5.27.0
+datasets==5.2.0
+matplotlib
+numpy
+scipy

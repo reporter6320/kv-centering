@@ -21,8 +21,10 @@ from sweep import drop_cache
 
 torch.set_num_threads(os.cpu_count())
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "results", "H_lambada.jsonl")
+OUT = os.path.join(ROOT, "results", os.environ.get("LAMBADA_OUT", "H_lambada.jsonl"))
 N = int(os.environ.get("N_LAMBADA", 1000))
+# SHARD="a:b" evaluates passages idx[a:b] of the same seeded shuffle instead of idx[:N]
+SHARD = os.environ.get("SHARD")
 CFGS = [C(), C("tok", 4),
         C("tok", 4, center_k=True, smooth_k=1, rotate_k=True),
         C("tok", 4, center_pos=True, smooth_k=1, rotate_k=True), C("ch", 4),
@@ -37,7 +39,8 @@ def examples(tok):
     idx = list(range(len(d)))
     random.Random(0).shuffle(idx)
     out = []
-    for i in sorted(idx[:N]):
+    a, b = map(int, SHARD.split(":")) if SHARD else (0, N)
+    for i in sorted(idx[a:b]):
         ctx, word = d[i]["text"].rsplit(" ", 1)
         c = tok(ctx, add_special_tokens=False).input_ids
         w = tok(" " + word, add_special_tokens=False).input_ids
@@ -87,7 +90,7 @@ if __name__ == "__main__":
             ids = sorted(h)
             acc = sum(h.values()) / len(h)
             with open(OUT, "a") as f:
-                f.write(json.dumps({"model": name, "cfg": c.name(), "acc": acc, "n": len(h),
+                f.write(json.dumps({"model": name, "cfg": c.name(), "acc": acc, "n": len(h), "shard": SHARD,
                                     "hits": "".join(str(h[i]) for i in ids)}) + "\n")
             print(name, c.name(), round(100 * acc, 2), flush=True)
         del m
