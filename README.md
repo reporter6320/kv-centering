@@ -58,6 +58,7 @@ python3 bits.py         # per-layer bits-recovered test -> results/bits.jsonl
 python3 calib.py        # calibration-data robustness -> results/calib.jsonl
 python3 ctx.py && python3 ctx_recal.py   # 2048-token context -> results/F_ppl.jsonl
 python3 pctr.py                          # position-aware (RoPE-aware) centering -> results/G_ppl.jsonl
+LONG=1 SEQS=4096,8192 python3 pctr.py HuggingFaceTB/SmolLM2-135M HuggingFaceTB/SmolLM2-360M Qwen/Qwen2.5-0.5B   # 4k/8k context
 python3 lambada.py                       # LAMBADA last-word accuracy -> results/H_lambada.jsonl
 python3 roofline.py     # analytical cost model -> results/roofline.json
 python3 teaser.py       # Figure 1
