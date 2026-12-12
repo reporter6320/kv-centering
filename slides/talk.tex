@@ -1,0 +1,168 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\usepackage{mathptmx}
+\usepackage{booktabs}
+\graphicspath{{../paper/figures/}}
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{warm}{HTML}{F47230}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}\insertframenumber\hspace{1em}\vspace{0.6em}}
+\setbeamertemplate{itemize items}{\color{accent}\textbullet}
+\newcommand{\hl}[1]{\textcolor{warm}{\textbf{#1}}}
+
+\title{Key Centering Makes Per-Token KV-Cache Quantization Work}
+\subtitle{Most of the key cache is a constant that attention ignores}
+\author{Saumya Roy}
+\institute{KTH Royal Institute of Technology}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \centering\small\color{gray} Code and data: \url{https://codeberg.org/Nanometer3281/kv-centering}
+\end{frame}
+
+\begin{frame}{Why quantize the KV cache?}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item Decoding is memory-bound: every step reads the whole cache.
+      \item 6.9B model, batch 16, H100: the cache is \hl{71\%} of the bytes at 4k tokens, \hl{95\%} at 32k.
+      \item A 4-bit cache roughly triples modelled throughput at 32k and fits about 4$\times$ the batch.
+      \item \textbf{Per-token} quantization is the simplest format: quantize each token as it is written, no buffering.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \includegraphics[width=\linewidth]{roofline.pdf}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The problem: per-token keys break}
+  \begin{itemize}
+    \item 4-bit per-token keys (values in fp16), WikiText-2 perplexity:
+  \end{itemize}
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    model & fp16 & per-token 4b & per-channel 4b \\
+    \midrule
+    Pythia-160M & 39.0 & \hl{531.7} & 45.0 \\
+    Pythia-410M & 22.6 & \hl{106.8} & 25.9 \\
+    Pythia-2.8B & 14.0 & \hl{20.7} & 14.0 \\
+    Qwen2.5-0.5B & 16.0 & \hl{225.6} & 16.1 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Usual explanation: outlier channels. Usual fixes: per-channel keys (KIVI), smoothing (QServe), rotation (QuaRot).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The finding: the outliers are mostly a constant}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \includegraphics[width=\linewidth]{teaser.pdf}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item Offset share $\rho_K=\dfrac{\sum_h\lVert\mu_h\rVert^2}{\sum_h\mathbb{E}\lVert k_h\rVert^2}$
+      \item In 5 of 6 Pythia sizes, \hl{79--96\%} of key energy is one mean vector per head.
+      \item Values: only 6--18\%.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The softmax ignores it, so remove it for free}
+  \[
+    \mathrm{softmax}_t\big(q^\top(k_t-\mu)\big)=\mathrm{softmax}_t\big(q^\top k_t\big)
+  \]
+  \begin{itemize}
+    \item Subtract a calibrated per-head mean before caching: \hl{exact}, no per-token storage, nothing added back.
+    \item But the offset is exactly what sets a per-token quantizer's range.
+    \item \textbf{Centering first} is what makes the known transforms work:
+    \begin{itemize}
+      \item on high-offset Pythia, smoothing and rotation make uncentred keys \emph{worse};
+      \item after centering, both help on every model.
+    \end{itemize}
+    \item Center + smooth + rotate: 4-bit per-token within \hl{about 1\%} of per-channel on Pythia-1.4B/2.8B, Qwen2.5, SmolLM2.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{$\rho_K$ predicts the damage, and how many bits it costs}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \includegraphics[width=\linewidth]{dose.pdf}\\[-0.3em]
+    \centering\small Spearman 0.94 across sizes, checkpoints, families
+    \column{0.48\textwidth}
+    \includegraphics[width=\linewidth]{bits.pdf}\\[-0.3em]
+    \centering\small $\Delta b=\tfrac12\log_2\tfrac{1}{1-\rho_K}$; $r=0.88$ over 168 layers
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The offset grows during training}
+  \begin{columns}[T]
+    \column{0.6\textwidth}
+    \includegraphics[width=\linewidth]{dynamics.pdf}
+    \column{0.38\textwidth}
+    \begin{itemize}
+      \item $\rho_K$: 0.14--0.31 early $\to$ 0.80--0.96 at the end.
+      \item Pythia-1B levels off near 0.5, and its keys stay easy.
+      \item Per-token failure is a \hl{late-training} effect: test recipes on final checkpoints.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{RoPE rotates part of the offset: center by position}
+  \begin{itemize}
+    \item Post-RoPE key: $k_t=R_t\tilde k_t$. A constant pre-RoPE offset $\tilde\mu$ becomes $R_t\tilde\mu$, which depends on position.
+    \item \textbf{Position-aware centering}: cache $k_t-R_t\tilde\mu$, add $R_t\tilde\mu$ back after dequantizing.
+    \item Computed from the position alone, as a RoPE kernel already does: still exact, still no per-token storage.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Better than constant centering in \hl{all 54} matched settings (9 models $\times$ 2 lengths $\times$ 3 bit widths).
+    \item 4-bit: within \hl{0.7\%} of per-channel on Pythia-1B/1.4B/2.8B, at 512 and 2048 tokens.
+    \item 2-bit: per-token \hl{beats} per-channel on 5 of 9 models (Pythia-70M/1B/1.4B, SmolLM2) for at least one length.
+    \item Per-channel still wins on Pythia-160M/410M and Qwen2.5 at 2 bits.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Longer context: constant centering drifts, position-aware does not}
+  \centering
+  \includegraphics[width=0.95\linewidth]{long.pdf}
+  \begin{itemize}
+    \item 2-bit, up to 8192 tokens. At 4 bits, position-aware stays within 0.2--1.2\% of per-channel at 8192.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Downstream check: LAMBADA}
+  \begin{itemize}
+    \item Naive 4-bit per-token keys: Pythia-410M \hl{53.2\% $\to$ 4.6\%}, Qwen2.5 54.3\% $\to$ 10.1\%, Pythia-2.8B 65.7\% $\to$ 40.0\%.
+    \item With position-aware centering + smooth + rotate, 4-bit per-token keys are statistically indistinguishable from per-channel keys on all six models (paired tests).
+    \item 2-bit: position-aware beats constant centering by 5--18 points on Pythia and SmolLM2, and matches per-channel on Pythia-1B/1.4B and SmolLM2-360M.
+    \item Qwen2.5 and Pythia-2.8B: per-channel stays ahead at 2 bits.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Takeaways}
+  \begin{enumerate}
+    \item \textbf{Measure $\rho_K$} before choosing a KV format: one forward pass tells you how many bits a per-token quantizer loses.
+    \item \textbf{Always center keys}, by position if the model uses RoPE: exact and free, and the step that makes smoothing and rotation useful.
+    \item \textbf{Test on fully trained checkpoints}: the problem grows with training.
+  \end{enumerate}
+  \vspace{0.8em}
+  \small\color{gray}
+  Limitations: models up to 2.8B; WikiText-2 perplexity plus LAMBADA; simulated quantization and an analytical cost model, no kernel measurements. Everything ran on a 4-core CPU.
+\end{frame}
+
+\begin{frame}
+  \centering\Large Thank you\\[1em]
+  \normalsize\url{https://codeberg.org/Nanometer3281/kv-centering}\\[0.5em]
+  \small\color{gray}Paper, code, raw results and scripts for every figure and table
+\end{frame}
+
+\end{document}

@@ -158,6 +158,18 @@ def sweep_d():
         drop_cache(model)
 
 
+CONFIGS_D28 = [C(), C("tok", 4), C("tok", 4, center_k=True), C("ch", 4)]
+STEPS_D28 = [512, 2000, 8000, 16000, 33000, 66000, 143000]
+
+
+def sweep_d28():
+    """Training dynamics of Pythia-2.8B (bf16 weights): offset share and 4-bit damage."""
+    model = "EleutherAI/pythia-2.8b"
+    for st in STEPS_D28:
+        run(model, f"step{st}", CONFIGS_D28, f"{RES}/D_ppl.jsonl", f"{RES}/D_stats.jsonl", dtype=torch.bfloat16)
+        drop_cache(model)
+
+
 CORE_E = {"fp", "K-tok2", "K-tok3", "K-tok4", "K-tok2+ctr", "K-tok4+ctr", "K-tok4+sm1",
           "K-tok4+rot", "K-tok4+ctr+sm1", "K-tok2+ctr+sm0.5", "K-tok4+ctr+rot",
           "K-tok2+ctr+sm0.5+rot", "K-ch2", "K-ch4", "K-ch4+V-tok4", "K-tok4+V-tok4+ctr+sm1"}
@@ -195,6 +207,8 @@ if __name__ == "__main__":
             with_retry(sweep_c)
         elif p == "D":
             with_retry(sweep_d)
+        elif p == "D28":
+            with_retry(sweep_d28)
         elif p == "E":
             with_retry(sweep_e)
         else:
