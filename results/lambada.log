@@ -53,3 +53,10 @@ HTTP Error 429 thrown while requesting GET https://huggingface.co/api/models/Ele
 Rate limited. Waiting 57.0s before retry [Retry 2/5].
 Loading weights:   0%|          | 0/388 [00:00<?, ?it/s]Loading weights:   9%|▉         | 36/388 [00:00<00:01, 302.25it/s]Loading weights:  17%|█▋        | 67/388 [00:00<00:01, 271.73it/s]Loading weights:  24%|██▍       | 95/388 [00:00<00:01, 250.36it/s]Loading weights:  31%|███       | 121/388 [00:00<00:01, 172.37it/s]Loading weights:  40%|████      | 156/388 [00:00<00:01, 190.37it/s]Loading weights:  46%|████▋     | 180/388 [00:00<00:01, 189.55it/s]Loading weights:  53%|█████▎    | 204/388 [00:01<00:00, 184.81it/s]Loading weights:  59%|█████▉    | 228/388 [00:01<00:00, 186.50it/s]Loading weights:  65%|██████▍   | 252/388 [00:01<00:00, 178.89it/s]Loading weights:  70%|██████▉   | 271/388 [00:01<00:00, 181.00it/s]Loading weights:  76%|███████▋  | 296/388 [00:01<00:00, 195.83it/s]Loading weights:  82%|████████▏ | 317/388 [00:01<00:00, 193.98it/s]Loading weights:  87%|████████▋ | 337/388 [00:01<00:00, 176.73it/s]Loading weights:  92%|█████████▏| 356/388 [00:01<00:00, 175.54it/s]Loading weights:  96%|█████████▋| 374/388 [00:01<00:00, 167.25it/s]Loading weights: 100%|██████████| 388/388 [00:02<00:00, 190.45it/s]
 EleutherAI/pythia-2.8b fp 65.7
+EleutherAI/pythia-2.8b K-tok4 40.0
+EleutherAI/pythia-2.8b K-tok4+ctr+sm1+rot 65.1
+EleutherAI/pythia-2.8b K-tok4+sm1+pctr+rot 65.3
+EleutherAI/pythia-2.8b K-ch4 65.2
+EleutherAI/pythia-2.8b K-tok2+ctr+sm0.5+rot 42.0
+EleutherAI/pythia-2.8b K-tok2+sm0.5+pctr+rot 52.8
+EleutherAI/pythia-2.8b K-ch2 57.7

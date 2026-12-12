@@ -29,12 +29,17 @@ per-token quantizer spends its whole range on it.
   21.8 to 16.4 perplexity (per-channel 16.1). At 2 bits, per-token keys now *beat* per-channel on 5 of 9
   models (Pythia-70M/1B/1.4B, SmolLM2-135M/360M) for at least one context length; per-channel still wins on
   Pythia-160M/410M, Qwen2.5 and at 2048 tokens on Pythia-1.4B/2.8B.
+- **Downstream (LAMBADA, 1000 passages, paired McNemar tests).** Naive 4-bit per-token keys: Pythia-410M
+  53.2% → 4.6%, Qwen2.5 54.3% → 10.1%, Pythia-2.8B 65.7% → 40.0%. With position-aware centering + smooth +
+  rotate, 4-bit per-token keys are indistinguishable from per-channel on all six models tested. At 2 bits it
+  beats constant centering by 5–18 points on Pythia/SmolLM2 and matches per-channel on Pythia-1B/1.4B and
+  SmolLM2-360M; on Qwen2.5 and Pythia-2.8B per-channel stays ahead.
 - A roofline model (A100/H100 datasheet numbers): at 32k context the KV cache is 95% of decode traffic,
   and a 4-bit cache roughly triples throughput.
 
 - The calibrated mean is robust: computing it on Python code instead of Wikipedia, or from a single 512-token window, barely changes results.
 
-Limitations: models up to 2.8B, WikiText-2 perplexity only (512 and 2048 tokens), simulated quantization, analytical cost model.
+Limitations: models up to 2.8B, WikiText-2 perplexity (512 and 2048 tokens) plus LAMBADA on 1000 passages, simulated quantization, analytical cost model.
 
 ## Reproduce
 
@@ -50,6 +55,7 @@ python3 bits.py         # per-layer bits-recovered test -> results/bits.jsonl
 python3 calib.py        # calibration-data robustness -> results/calib.jsonl
 python3 ctx.py && python3 ctx_recal.py   # 2048-token context -> results/F_ppl.jsonl
 python3 pctr.py                          # position-aware (RoPE-aware) centering -> results/G_ppl.jsonl
+python3 lambada.py                       # LAMBADA last-word accuracy -> results/H_lambada.jsonl
 python3 roofline.py     # analytical cost model -> results/roofline.json
 python3 teaser.py       # Figure 1
 python3 analyze.py      # all other figures, tables and quoted numbers
