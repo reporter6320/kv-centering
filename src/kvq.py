@@ -404,8 +404,33 @@ def load_calib_tokens(tokenizer, n_seq: int, seq_len: int) -> torch.Tensor:
 def load_model(name: str, revision: str = "main", dtype=torch.float32):
     from transformers import AutoModelForCausalLM
 
+    src, extra = name, {}
+    if revision != "main":
+        # Some Pythia checkpoint branches (e.g. pythia-2.8b stepN) carry the FINAL model's
+        # model.safetensors (same hash as on main) next to the real checkpoint, which is
+        # either sharded safetensors or pytorch_model.bin; transformers would pick the
+        # single safetensors file. Detect that and load the real checkpoint instead.
+        import os
+        from huggingface_hub import HfApi, snapshot_download
+        api = HfApi()
+
+        def st_hash(rev):
+            info = api.model_info(name, revision=rev, files_metadata=True)
+            return {s.rfilename: (s.lfs.sha256 if s.lfs else None) for s in info.siblings}
+
+        here, main = st_hash(revision), st_hash("main")
+        bogus = here.get("model.safetensors") and here.get("model.safetensors") == main.get("model.safetensors")
+        if bogus and "model.safetensors.index.json" in here:
+            src = snapshot_download(name, revision=revision,
+                                    allow_patterns=["*.json", "model-*-of-*.safetensors"])
+            for f in ("model.safetensors", "pytorch_model.bin"):  # may be cached from a plain load
+                if os.path.lexists(os.path.join(src, f)):
+                    os.remove(os.path.join(src, f))
+            revision = None
+        elif bogus:
+            extra = {"use_safetensors": False}
     m = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, attn_implementation="kvq", dtype=dtype
+        src, revision=revision, attn_implementation="kvq", dtype=dtype, **extra
     )
     m.eval()
     return m

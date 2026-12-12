@@ -60,12 +60,13 @@ Centering removes the constant part of the keys, but what remains still has stro
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/dynamics.pdf}
-  \caption{\textbf{Training dynamics} over eleven Pythia checkpoints. (a) Key offset share $\rho_K$ (solid) grows steadily during training for 70M, 160M and 410M and levels off near 0.5 for 1B; the value offset share (dotted) stays small. (b, c) Perplexity of 4-bit keys relative to fp16, for naive per-token, centred and smoothed per-token, and per-channel quantization. Naive per-token quantization is harmless early in training and fails late, once $\rho_K$ passes about 0.8; the centred variant tracks per-channel throughout.}
+  \caption{\textbf{Training dynamics} over Pythia checkpoints (eleven for 70M--410M, nine for 1B, seven for 2.8B). (a) Key offset share $\rho_K$ (solid) grows steadily during training for 70M, 160M, 410M and 2.8B and levels off near 0.5 for 1B; the value offset share (dotted) stays small. (b, c) Perplexity of 4-bit keys relative to fp16, for naive per-token, centred and smoothed per-token, and per-channel quantization. Naive per-token quantization is harmless early in training and fails late, once $\rho_K$ passes about 0.8; the centred variant tracks per-channel throughout.}
   \label{fig:dynamics}
 \end{figure}
 
 Pythia's checkpoints let us watch the offset form (Fig.~\ref{fig:dynamics}).
 At initialization $\rho_K$ is \RHOINIT; it dips to 0.14--0.18 by step 128 and then, in Pythia-70M, 160M and 410M, grows steadily throughout training, reaching 0.80--0.96 at the end.
+Pythia-2.8B, tracked at seven checkpoints from step 512, follows the same path: $\rho_K$ grows from 0.21 to 0.82, and naive 4-bit per-token keys cost at most 4\% up to step 33k, then 19\% at step 66k and 48\% at the end of training.
 Pythia-1B follows the same path more slowly and then stops: its offset share reaches 0.48 by step 16k and stays near 0.5 for the rest of training, with no layer above 0.73.
 Its 4-bit per-token keys cost at most 3\% at every checkpoint, and its 2-bit damage grows gradually (from $1.03\times$ to $3.8\times$ the fp16 perplexity) rather than abruptly; centering cuts the excess over fp16 perplexity by more than half at every checkpoint from step 4k on.
 The growth of the offset is therefore not an inevitable consequence of training, and where it stops, per-token quantization stays easy.

@@ -96,7 +96,7 @@
   \begin{columns}[T]
     \column{0.48\textwidth}
     \includegraphics[width=\linewidth]{dose.pdf}\\[-0.3em]
-    \centering\small Spearman 0.94 across sizes, checkpoints, families
+    \centering\small Spearman 0.92 across sizes, 49 checkpoints, families
     \column{0.48\textwidth}
     \includegraphics[width=\linewidth]{bits.pdf}\\[-0.3em]
     \centering\small $\Delta b=\tfrac12\log_2\tfrac{1}{1-\rho_K}$; $r=0.88$ over 168 layers
@@ -110,7 +110,7 @@
     \column{0.38\textwidth}
     \begin{itemize}
       \item $\rho_K$: 0.14--0.31 early $\to$ 0.80--0.96 at the end.
-      \item Pythia-1B levels off near 0.5, and its keys stay easy.
+      \item Same for Pythia-2.8B (0.21 $\to$ 0.82). Pythia-1B levels off near 0.5, and its keys stay easy.
       \item Per-token failure is a \hl{late-training} effect: test recipes on final checkpoints.
     \end{itemize}
   \end{columns}

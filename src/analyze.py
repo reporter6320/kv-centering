@@ -61,8 +61,8 @@ def fig_dynamics(B, Bs):
     if not B:
         return
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.15))
-    cols = {"70m": C1, "160m": C2, "410m": C3, "1b": C4}
-    marks = {"70m": "o", "160m": "s", "410m": "^", "1b": "D"}
+    cols = {"70m": C1, "160m": C2, "410m": C3, "1b": C4, "2.8b": INK}
+    marks = {"70m": "o", "160m": "s", "410m": "^", "1b": "D", "2.8b": "v"}
     # (a) key mean-energy fraction
     ax = axes[0]
     for sz in cols:
@@ -73,7 +73,7 @@ def fig_dynamics(B, Bs):
             continue
         x = [max(p[0], 1) for p in pts]
         ax.plot(x, [p[1] for p in pts], color=cols[sz], marker=marks[sz], label=f"{sz} keys")
-        if sz != "1b":  # keep panel (a) readable: 1B values behave like the others
+        if sz not in ("1b", "2.8b"):  # keep panel (a) readable: their values behave like the others
             ax.plot(x, [p[2] for p in pts], color=cols[sz], marker=marks[sz], ls=":", mfc="white",
                     label=f"{sz} values")
     ax.set_xscale("log")
