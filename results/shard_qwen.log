@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (276404 > 131072). Running this sequence through the model will result in indexing errors
+Your IP address has downloaded a large amount without being logged in over the last 30 days. To protect our platform health, once it reaches the max quota for anonymous downloads, downloads will be throttled or blocked. Log in to use your account's own allowance.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:56,  5.12it/s]Loading weights:  59%|█████▉    | 172/290 [00:00<00:00, 701.12it/s]Loading weights:  92%|█████████▏| 266/290 [00:00<00:00, 723.46it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 630.94it/s]
+Qwen/Qwen2.5-0.5B fp 52.08
+Qwen/Qwen2.5-0.5B K-tok4 9.32
+Qwen/Qwen2.5-0.5B K-tok4+ctr+sm1+rot 50.88
+Qwen/Qwen2.5-0.5B K-tok4+sm1+pctr+rot 50.81
+Qwen/Qwen2.5-0.5B K-ch4 50.95
+Qwen/Qwen2.5-0.5B K-tok2+ctr+sm0.5+rot 21.89
+Qwen/Qwen2.5-0.5B K-tok2+sm0.5+pctr+rot 25.07
+Qwen/Qwen2.5-0.5B K-ch2 29.69

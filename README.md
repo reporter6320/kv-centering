@@ -29,11 +29,12 @@ per-token quantizer spends its whole range on it.
   21.8 to 16.4 perplexity (per-channel 16.1). At 2 bits, per-token keys now *beat* per-channel on 5 of 9
   models (Pythia-70M/1B/1.4B, SmolLM2-135M/360M) for at least one context length; per-channel still wins on
   Pythia-160M/410M, Qwen2.5 and at 2048 tokens on Pythia-1.4B/2.8B.
-- **Downstream (LAMBADA, 1000 passages, paired McNemar tests).** Naive 4-bit per-token keys: Pythia-410M
-  53.2% → 4.6%, Qwen2.5 54.3% → 10.1%, Pythia-2.8B 65.7% → 40.0%. With position-aware centering + smooth +
-  rotate, 4-bit per-token keys are indistinguishable from per-channel on all six models tested. At 2 bits it
-  beats constant centering by 5–18 points on Pythia/SmolLM2 and matches per-channel on Pythia-1B/1.4B and
-  SmolLM2-360M; on Qwen2.5 and Pythia-2.8B per-channel stays ahead.
+- **Downstream (LAMBADA, all 5153 passages, paired McNemar tests).** Naive 4-bit per-token keys: Pythia-410M
+  51.6% → 4.5%, Qwen2.5 52.5% → 9.5%, Pythia-2.8B 63.8% → 39.1%. Centred 4-bit per-token keys stay within 1.3
+  points of fp16 on five of six models; position-aware keys are indistinguishable from per-channel on Pythia-1B/1.4B/2.8B
+  and Qwen2.5 but 1–2 points behind on SmolLM2-360M and Pythia-410M. At 2 bits position-aware centering beats
+  constant centering on all six models (+2.5 to +17.6 points) and beats per-channel on Pythia-1B and SmolLM2-360M;
+  per-channel stays ahead on Pythia-410M/2.8B and Qwen2.5.
 - **Up to 8192 tokens (SmolLM2, Qwen2.5).** With constant centering, 2-bit per-token keys degrade steadily with
   context (8× fp16 perplexity on SmolLM2, 23× on Qwen2.5 at 8192). Position-aware centering stays flat on
   SmolLM2-360M and matches per-channel there at every length; at 4 bits it is within 0.2–1.2% of per-channel at 8192.
@@ -42,7 +43,7 @@ per-token quantizer spends its whole range on it.
 
 - The calibrated mean is robust: computing it on Python code instead of Wikipedia, or from a single 512-token window, barely changes results.
 
-Limitations: models up to 2.8B, WikiText-2 perplexity (512 and 2048 tokens) plus LAMBADA on 1000 passages, simulated quantization, analytical cost model.
+Limitations: models up to 2.8B, WikiText-2 perplexity (512 and 2048 tokens) plus LAMBADA (5153 passages), simulated quantization, analytical cost model.
 
 ## Reproduce
 
@@ -59,7 +60,9 @@ python3 calib.py        # calibration-data robustness -> results/calib.jsonl
 python3 ctx.py && python3 ctx_recal.py   # 2048-token context -> results/F_ppl.jsonl
 python3 pctr.py                          # position-aware (RoPE-aware) centering -> results/G_ppl.jsonl
 LONG=1 SEQS=4096,8192 python3 pctr.py HuggingFaceTB/SmolLM2-135M HuggingFaceTB/SmolLM2-360M Qwen/Qwen2.5-0.5B   # 4k/8k context
-python3 lambada.py                       # LAMBADA last-word accuracy -> results/H_lambada.jsonl
+python3 lambada.py                       # LAMBADA, first 1000 passages -> results/H_lambada.jsonl
+SHARD=1000:5153 LAMBADA_OUT=H_lambada_shard_x.jsonl python3 lambada.py <model>   # remaining passages
+python3 merge_lambada.py                 # -> results/H_lambada_full.jsonl (all 5153)
 python3 roofline.py     # analytical cost model -> results/roofline.json
 python3 teaser.py       # Figure 1
 python3 analyze.py      # all other figures, tables and quoted numbers

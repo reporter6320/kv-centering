@@ -232,20 +232,24 @@ At 4 bits, position-aware centering with rotation stays within 0.6\%, 0.2\% and 
 \subsection{A downstream check: LAMBADA}
 \label{sec:lambada}
 Perplexity averages over all tokens; LAMBADA~\cite{paperno2016lambada} instead asks for one hard prediction, the last word of a passage, which depends on long-range context.
-Table~\ref{tab:lambada} reports last-word accuracy (greedy, all tokens of the word correct) on a fixed random subset of 1000 passages of the OpenAI version, with quantized keys and fp16 values.
+Table~\ref{tab:lambada} reports last-word accuracy (greedy, all tokens of the word correct) on all 5153 passages of the OpenAI version, with quantized keys and fp16 values.
 Passages are batched only with passages of the same token length, so no padding enters a per-channel group; passages are short (median 79 tokens, 99\% under 128), so per-channel quantization quantizes only the first 64 tokens and keeps the rest, including the tokens closest to the answer, in full precision. This favours per-channel quantization; per-token quantization quantizes every token.
+Every method sees the same passages, so we compare methods with paired exact McNemar tests, which resolve differences of about one point.
+
 The perplexity conclusions largely carry over.
-Naive 4-bit per-token keys are catastrophic where the offset is large: accuracy falls from 53.2\% to 4.6\% on Pythia-410M, from 54.3\% to 10.1\% on Qwen2.5, from 65.7\% to 40.0\% on Pythia-2.8B and from 63.6\% to 46.0\% on Pythia-1.4B, while Pythia-1B, with a small offset, loses nothing (56.8\% $\to$ 57.7\%).
-With position-aware centering, smoothing and rotation, 4-bit per-token keys are statistically indistinguishable from per-channel keys on every model (paired $p\ge0.08$) and within 1.5 points of fp16, except on Pythia-410M, where both formats lose more than 10 points.
-At 4 bits, position-aware and constant centering are within noise of each other and the sign varies: position-aware is better on Pythia-410M (40.1 vs 37.1, $p=0.03$) but worse on SmolLM2-360M (52.7 vs 54.9, $p=0.008$).
-At 2 bits, position-aware centering is far better than constant centering on all Pythia models and SmolLM2 ($+5$ to $+18$ points, $p<0.001$), and matches 2-bit per-channel keys on Pythia-1B, 1.4B and SmolLM2-360M (differences of at most 1.5 points, $p\ge0.39$), even though per-channel quantization keeps the end of each passage in full precision; on Pythia-2.8B per-channel quantization stays ahead (57.7\% vs 52.8\%), as in perplexity.
-On Qwen2.5 the 2-bit perplexity gain does not carry over: position-aware and constant centering give the same accuracy (25.2\% vs 25.3\%), well below per-channel quantization (31.6\%), so the 2-bit results of \S\ref{sec:pctr} are model-dependent.
+Naive 4-bit per-token keys are catastrophic where the offset is large: accuracy falls from 51.6\% to 4.5\% on Pythia-410M, from 52.5\% to 9.5\% on Qwen2.5, from 63.8\% to 39.1\% on Pythia-2.8B and from 61.7\% to 43.7\% on Pythia-1.4B, while Pythia-1B, with a small offset, loses less than a point (56.3\% $\to$ 55.5\%).
+At 4 bits, centred per-token keys (constant or position-aware, with smoothing and rotation) and per-channel keys all stay within 1.3 points of fp16 on every model except Pythia-410M, where every format loses more than 10 points.
+Position-aware and per-channel keys are statistically indistinguishable on Pythia-1B, 1.4B, 2.8B and Qwen2.5 (differences of at most 0.6 points, $p\ge0.09$), but per-channel keys are ahead on SmolLM2-360M (by 1.0 point, $p=0.006$) and Pythia-410M (by 2.1 points, $p<0.001$).
+Position-aware centering beats constant centering at 4 bits only on Pythia-410M ($+2.6$ points, $p<0.001$); it is 0.9 points worse on SmolLM2-360M ($p=0.03$) and within noise elsewhere, so at 4 bits the simpler constant centering is enough on most models.
+At 2 bits, position-aware centering beats constant centering on all six models, by 2.5 (Qwen2.5) to 17.6 points (SmolLM2-360M), all at $p<0.001$.
+It also beats 2-bit per-channel keys on Pythia-1B (53.2\% vs 51.5\%, $p=0.003$) and SmolLM2-360M (39.5\% vs 37.3\%, $p=0.002$) and matches them on Pythia-1.4B (53.3\% vs 52.8\%, $p=0.5$), even though per-channel quantization keeps the end of each passage in full precision.
+Per-channel keys stay ahead on Pythia-410M, Pythia-2.8B and Qwen2.5 (by 4.2, 5.4 and 5.0 points), models on which they also win in perplexity at 2048 tokens (Table~\ref{tab:pctr}), so the 2-bit ranking is model-dependent.
 
 \begin{table}[t]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{4pt}
-  \caption{\textbf{LAMBADA last-word accuracy (\%)} with quantized keys (values fp16), 1000 passages (standard error about 1.5 points; differences between methods are paired). ``const.'': constant centering + smoothing + rotation; ``pos.'': position-aware centering + smoothing + rotation ($\alpha{=}1$ at 4 bits, $0.5$ at 2 bits); ``ch.'': per-channel, incomplete last block of 64 tokens in full precision. $^{*}$: differs from ``const.'' at $p<0.05$ (exact McNemar test). Bold: best quantized method per bit width.}
+  \caption{\textbf{LAMBADA last-word accuracy (\%)} with quantized keys (values fp16), all 5153 passages (standard error about 0.7 points; differences between methods are paired). ``const.'': constant centering + smoothing + rotation; ``pos.'': position-aware centering + smoothing + rotation ($\alpha{=}1$ at 4 bits, $0.5$ at 2 bits); ``ch.'': per-channel, incomplete last block of 64 tokens in full precision. $^{*}$: differs from ``const.'', $^{\dagger}$: differs from ``ch.'' at the same bit width, both at $p<0.05$ (exact McNemar test). Bold: best quantized method per bit width.}
   \label{tab:lambada}
   \IfFileExists{tab_lambada.tex}{\input{tab_lambada}}{(pending)}
 \end{table}

@@ -504,7 +504,15 @@ LAMBADA_COLS = [("fp", "fp16"), ("K-tok4", "naive"), ("K-tok4+ctr+sm1+rot", "con
 
 
 def lambada_grid():
-    return {(r["model"].split("/")[-1], r["cfg"]): r for r in load("H_lambada.jsonl")}
+    """Full 5,153-passage results where every config of a model is merged, else the first 1,000."""
+    H = {(r["model"].split("/")[-1], r["cfg"]): r for r in load("H_lambada.jsonl")}
+    full = {}
+    for r in load("H_lambada_full.jsonl") if os.path.exists(os.path.join(RES, "H_lambada_full.jsonl")) else []:
+        full.setdefault(r["model"].split("/")[-1], {})[r["cfg"]] = r
+    for m, rows in full.items():
+        if all((m, c) not in H or c in rows for c in [k[1] for k in H if k[0] == m]):
+            H.update({(m, c): r for c, r in rows.items()})
+    return H
 
 
 def table_lambada():
@@ -528,8 +536,13 @@ def table_lambada():
                 x = f"{v:.1f}"
                 if c.endswith("pctr+rot"):
                     cc = c.replace("+sm1+pctr+rot", "+ctr+sm1+rot").replace("+sm0.5+pctr+rot", "+ctr+sm0.5+rot")
+                    mk = ""
                     if (m, cc) in H and mcnemar_p(H[(m, cc)]["hits"], H[(m, c)]["hits"]) < 0.05:
-                        x += "$^{*}$"
+                        mk += "*"
+                    ch = "K-ch4" if c.startswith("K-tok4") else "K-ch2"
+                    if (m, ch) in H and mcnemar_p(H[(m, ch)]["hits"], H[(m, c)]["hits"]) < 0.05:
+                        mk += "\\dagger"
+                    x += f"$^{{{mk}}}$" if mk else ""
                 cells.append(f"\\textbf{{{x}}}" if v == best else x)
         lab = "Pythia-" + m.split("-")[1].upper() if m.startswith("pythia") else m
         out.append(lab + " & " + " & ".join(cells) + " \\\\")
