@@ -9,8 +9,12 @@ Saumya Roy, KTH Royal Institute of Technology. Preprint, December 2026.
 subtracts it after RoPE, NSNQuant (NeurIPS 2025) per 64-token chunk, and
 [CarrierKV](https://arxiv.org/abs/2611.26857) (Nov 2026) and [PRO-KV](https://arxiv.org/abs/2612.19709)
 (Dec 2026) independently subtract one mean per head *before* RoPE and add its rotated contribution back.
-The "position-aware centering" below is that pre-RoPE correction. This repository's contribution is the
-training-dynamics analysis and the comparison of centred per-token keys with per-channel keys.
+[FlagRot](https://arxiv.org/abs/2611.03992) (Nov 2026) centres per-token keys with a calibrated post-RoPE
+mean, and FlagRot and [Local Affine Quantization](https://arxiv.org/abs/2612.03029) (Dec 2026) already compare
+centred per-token keys with per-channel keys (per-channel wins at 2 bits); [Song et al.](https://arxiv.org/abs/2612.38796)
+(Dec 2026) tie the same offset to FP8 key failures. The "position-aware centering" below is the pre-RoPE
+correction. This repository's contribution is the training-dynamics analysis and the per-channel comparison
+with a fitted pre-RoPE mean.
 
 ## Summary
 

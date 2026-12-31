@@ -1,11 +1,11 @@
 # Fdb version 4
-["pdflatex"] 1798694387.79086 "talk.tex" "talk.pdf" "talk" 1798694388.58851 0
-  "../paper/figures/bits.pdf" 1798694360.94302 41465 e522f2aadfdd4f65d70d3e6fdb6235ea ""
-  "../paper/figures/dose.pdf" 1798694360.94332 36270 c319dfd21a35b9e55d4aa4334249e475 ""
-  "../paper/figures/dynamics.pdf" 1798694360.94332 35223 8c016c004f72662424e80750bdabb2a0 ""
-  "../paper/figures/long.pdf" 1798694360.94332 20158 1ad7039698776dc881ffc830f64543f9 ""
-  "../paper/figures/roofline.pdf" 1798694360.94332 19955 a595428554ac4a00e2da756b0de413dc ""
-  "../paper/figures/teaser.pdf" 1798694360.94346 85863 9eca3323b2ee737095c8efa92aa879dc ""
+["pdflatex"] 1798695263.19824 "talk.tex" "talk.pdf" "talk" 1798695264.08076 0
+  "../paper/figures/bits.pdf" 1797119202.80837 41465 e522f2aadfdd4f65d70d3e6fdb6235ea ""
+  "../paper/figures/dose.pdf" 1797119202.81179 36270 c319dfd21a35b9e55d4aa4334249e475 ""
+  "../paper/figures/dynamics.pdf" 1797119202.80783 35223 8c016c004f72662424e80750bdabb2a0 ""
+  "../paper/figures/long.pdf" 1797119202.8088 20158 1ad7039698776dc881ffc830f64543f9 ""
+  "../paper/figures/roofline.pdf" 1797119202.8047 19955 a595428554ac4a00e2da756b0de413dc ""
+  "../paper/figures/teaser.pdf" 1797119202.80531 85863 9eca3323b2ee737095c8efa92aa879dc ""
   "/etc/texmf/web2c/texmf.cnf" 1796979259.583 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcss1000.600pk" 1797114494.06444 10604 7c3210f02d7456083b4973f3809416df ""
   "/root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcss1095.600pk" 1797114494.41836 11620 ef92aabfc12c6ac63ca87cc74f8986c1 ""
@@ -217,10 +217,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1796979264.30743 165012 f177baa1c39a3ebd62c3096a43521a0d ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796979294 6831049 4be4c0f2a9bf080aad438643fb853426 ""
-  "talk.aux" 1798694388.48346 1980 ae2978e71ef37f8a4cee86a50d701b1e "pdflatex"
-  "talk.nav" 1798694388.48746 1295 ef040a83926d85743749b42a2275f515 "pdflatex"
-  "talk.out" 1798694388.28746 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "talk.tex" 1798694382.1501 7533 5c797b24f5bbaaf54fc0f507f9fc7fa0 ""
+  "talk.aux" 1798695263.97951 1980 ae2978e71ef37f8a4cee86a50d701b1e "pdflatex"
+  "talk.nav" 1798695263.98274 1295 ef040a83926d85743749b42a2275f515 "pdflatex"
+  "talk.out" 1798695263.77151 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "talk.tex" 1798695263.08652 7454 f64de37fa10a48544962ba5b92c85e56 ""
   (generated)
   "talk.aux"
   "talk.log"

@@ -118,10 +118,10 @@
 
 \begin{frame}{RoPE rotates part of the offset: center before RoPE}
   \begin{itemize}
-    \item Prior work: CarrierKV (Nov 2026) and PRO-KV (Dec 2026) propose this correction independently; we evaluate it against per-channel keys.
+    \item Prior work: CarrierKV, PRO-KV (this correction); FlagRot, LAQ (post-RoPE centring vs per-channel).
     \item Post-RoPE key: $k_t=R_t\tilde k_t$. A constant pre-RoPE offset $\tilde\mu$ becomes $R_t\tilde\mu$, which depends on position.
     \item \textbf{Pre-RoPE (position-aware) centering}: cache $k_t-R_t\tilde\mu$, add $R_t\tilde\mu$ back after dequantizing.
-    \item Computed from the position alone, as a RoPE kernel already does: still exact, still no per-token storage.
+    \item Computed from the position alone: exact, no per-token storage.
   \end{itemize}
   \vspace{0.5em}
   \begin{itemize}

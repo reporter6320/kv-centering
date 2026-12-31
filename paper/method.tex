@@ -23,7 +23,7 @@ For values the analogous shift is exact only if it is undone: since $\sum_t a_t 
 
 \paragraph{Calibrated centering and smoothing.}
 For every layer and head we estimate, on 8{,}192 tokens of WikiText-2 \emph{train} text, the per-channel mean $\mu$ and standard deviation $\sigma$ of the post-RoPE keys (excluding the first token, which carries the attention-sink activations~\cite{xiao2024streamingllm,sun2024massive}).
-\textbf{Centering} caches $k_t-\mu$, as SageAttention~\cite{zhang2025sageattention} does with a per-input mean; \textbf{smoothing} additionally caches $(k_t-\mu)/s$ with $s=\sigma^\alpha$ normalized to unit geometric mean per head, and scales $q$ by $s$.
+\textbf{Centering} caches $k_t-\mu$, as SageAttention~\cite{zhang2025sageattention} does with a per-input mean and FlagRot~\cite{shao2026flagrot} with a mean calibrated on WikiText-2; \textbf{smoothing} additionally caches $(k_t-\mu)/s$ with $s=\sigma^\alpha$ normalized to unit geometric mean per head, and scales $q$ by $s$.
 Both are fixed per model, add no per-token metadata, and leave the full-precision model bit-for-bit unchanged up to floating-point rounding (we verify identical fp perplexity).
 
 \paragraph{Position-aware (pre-RoPE) centering.}

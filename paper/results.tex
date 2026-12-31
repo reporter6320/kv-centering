@@ -181,7 +181,7 @@ On the small Pythia models the gain at 4 bits is modest (Pythia-410M at 2048 tok
 
 \emph{2 bits.} Here we report, for both centering methods, the better of smoothing strengths $\alpha\in\{0.5,1\}$.
 With position-aware centering, 2-bit per-token keys \emph{beat} 2-bit per-channel quantization on five of the nine models for at least one context length: Pythia-70M (158.8 vs 169.6), 1B (20.04 vs 21.09) and 1.4B (20.28 vs 20.47) at 512 tokens, Pythia-1B at 2048 tokens (14.68 vs 15.39), SmolLM2-135M at both lengths (30.9 vs 34.0 and 23.0 vs 25.2), and SmolLM2-360M at 2048 tokens (16.28 vs 16.95; a tie at 512).
-With constant centering, 2-bit per-token keys never beat per-channel quantization.
+With constant centering, 2-bit per-token keys never beat per-channel quantization, consistent with FlagRot~\cite{shao2026flagrot}, whose post-RoPE-centred per-token caches trail KIVI in geometric mean over its twelve models, and with LAQ~\cite{shah2026laq}, whose centred per-token keys trail per-channel keys at 2 bits on three 1.5B-scale models.
 Per-channel quantization keeps the edge on Pythia-1.4B and 2.8B at 2048 tokens (8.6\% and \PCTRTWOBIGL{}), on Qwen2.5 (14\% and 55\%), and by a wide margin on Pythia-160M and 410M.
 So much of what looked like per-token quantization's intrinsic weakness at low bit widths in \S\ref{sec:fix} was offset that a constant mean could not capture; what remains is concentrated in the small Pythia models and in Qwen2.5.
 
