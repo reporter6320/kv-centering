@@ -711,7 +711,7 @@ def macros(A, As, B, Bs, Cp, Cs):
                       f"of the bytes at 4k tokens and {100 * fp['kv_share'][i32]:.0f}\\% at 32k")
     M.setdefault("GENERALTEXT", "")
     M.setdefault("JOINTTEXT", "")
-    M["CODEURL"] = "https://codeberg.org/Nanometer3281/kv-centering"
+    M["CODEURL"] = "https://github.com/reporter6320/kv-centering"
     # position-aware centering (results/G_ppl.jsonl)
     G = pctr_grid()
     if G:
