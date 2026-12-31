@@ -1,0 +1,6 @@
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "fp", "ppl": 201.0143421316914, "sec": 96.30114674568176}
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-tok4", "ppl": 202.31406381396684, "sec": 92.91974472999573}
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-tok4+ctr", "ppl": 202.16516611004553, "sec": 92.88603520393372}
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-ch4", "ppl": 202.05325101234294, "sec": 91.12096405029297}
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-tok2+ctr", "ppl": 259.4240639629019, "sec": 90.9828507900238}
+{"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-ch2", "ppl": 233.95924275432333, "sec": 93.78115797042847}
