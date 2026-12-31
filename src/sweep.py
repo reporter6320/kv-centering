@@ -98,7 +98,7 @@ def drop_cache(model):
     shutil.rmtree(os.path.join(HF_HUB_CACHE, "blobs"), ignore_errors=True)
 
 
-def run(model, rev, configs, out, stats_out, dtype=torch.float32):
+def run(model, rev, configs, out, stats_out, dtype=torch.float32, batch=8):
     done = done_keys(out)
     need = [c for c in configs if (model, rev, c.name()) not in done]
     need_stats = (model, rev, "stats") not in done_keys(stats_out)
@@ -109,14 +109,14 @@ def run(model, rev, configs, out, stats_out, dtype=torch.float32):
     toks = kvq.load_eval_tokens(tok, N_EVAL, SEQ)
     cal = kvq.load_calib_tokens(tok, N_CAL, SEQ)
     m = kvq.load_model(model, rev, dtype)
-    kvq.calibrate_center(m, cal)
+    kvq.calibrate_center(m, cal, batch)
     for c in need:
         t = time.time()
-        p = kvq.perplexity(m, toks, c)
+        p = kvq.perplexity(m, toks, c, batch)
         append(out, {"model": model, "rev": rev, "cfg": c.name(), "ppl": p, "sec": time.time() - t})
         print(f"{model} {rev} {c.name():32s} {p:10.3f}", flush=True)
     if need_stats:
-        s = kvq.collect_stats(m, toks)
+        s = kvq.collect_stats(m, toks, batch)
         append(stats_out, {"model": model, "rev": rev, "cfg": "stats", "layers": s})
     del m
     print(f"== {model} {rev} done in {time.time() - t0:.0f}s", flush=True)
@@ -212,6 +212,51 @@ def sweep_o(model):
         drop_cache(model)
 
 
+# Plan S: survey of small open models at SEQ=512, final checkpoints ("main"), CONFIGS_O.
+# fp32 up to 1.7B parameters, bf16 above (fp32 quantizers and statistics either way).
+# Before a model runs, hookcheck.check() verifies on its real config (2 layers, random
+# weights) that kvq's hook fires in every layer, quantizes the key *after* RoPE
+# (matched against an independent RoPE of the pre-RoPE key), leaves fp logits equal to
+# stock sdpa and changes them when quantizing. A model that fails is dropped.
+# Dropped models: decided by that check at run time. A failing model is kept in
+# S_arch.json with "dropped": true and the reason, and gets no perplexity rows.
+MODELS_S = [
+    ("Qwen/Qwen2.5-0.5B", torch.float32),
+    ("Qwen/Qwen2.5-1.5B", torch.float32),
+    ("Qwen/Qwen2.5-3B", torch.bfloat16),
+    ("Qwen/Qwen3-0.6B", torch.float32),
+    ("Qwen/Qwen3-1.7B", torch.float32),
+    ("HuggingFaceTB/SmolLM2-1.7B", torch.float32),
+    ("TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T", torch.float32),
+    ("stabilityai/stablelm-2-1_6b", torch.float32),
+    ("microsoft/phi-1_5", torch.float32),
+    ("microsoft/phi-2", torch.bfloat16),
+]
+
+
+def sweep_s():
+    import hookcheck
+
+    arch_path = f"{RES}/S_arch.json"
+    arch = json.load(open(arch_path)) if os.path.exists(arch_path) else {}
+    for model, dtype in MODELS_S:
+        if model not in arch:
+            r = hookcheck.check(model)
+            arch[model] = dict(r["arch"], dtype=str(dtype).replace("torch.", ""), hook_check={
+                k: r[k] for k in ("fires_per_layer", "rope_rel_err", "rotated_vs_prerope",
+                                  "fp_matches_sdpa", "quant_changes_logits")})
+            if not r["ok"]:
+                arch[model].update(dropped=True, reason="kvq hook check failed")
+            with open(arch_path, "w") as f:
+                json.dump(arch, f, indent=1)
+        if arch[model].get("dropped"):
+            print(f"!! {model}: dropped ({arch[model]['reason']})", flush=True)
+            continue
+        # batch 4: the 150k-token vocabularies make batch-8 logits too large for 16 GB
+        run(model, "main", CONFIGS_O, f"{RES}/S_ppl.jsonl", f"{RES}/S_stats.jsonl", dtype=dtype, batch=4)
+        drop_cache(model)
+
+
 def with_retry(fn, *a, tries=5):
     for i in range(tries):
         try:
@@ -236,6 +281,8 @@ if __name__ == "__main__":
             with_retry(sweep_e)
         elif p == "O1":
             with_retry(sweep_o, "allenai/OLMo-1B-hf")
+        elif p == "S":
+            with_retry(sweep_s)
         elif p == "O2":
             with_retry(sweep_o, "allenai/OLMo-2-0425-1B")
         else:
