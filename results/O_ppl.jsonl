@@ -4,3 +4,9 @@
 {"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-ch4", "ppl": 202.05325101234294, "sec": 91.12096405029297}
 {"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-tok2+ctr", "ppl": 259.4240639629019, "sec": 90.9828507900238}
 {"model": "allenai/OLMo-1B-hf", "rev": "step1000-tokens4B", "cfg": "K-ch2", "ppl": 233.95924275432333, "sec": 93.78115797042847}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "fp", "ppl": 78.28136021961326, "sec": 102.39316248893738}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "K-tok4", "ppl": 78.69242948691515, "sec": 101.79959154129028}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "K-tok4+ctr", "ppl": 78.56922697898706, "sec": 93.47923016548157}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "K-ch4", "ppl": 78.50885147642329, "sec": 96.89453458786011}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "K-tok2+ctr", "ppl": 90.28415162542113, "sec": 94.31647062301636}
+{"model": "allenai/OLMo-1B-hf", "rev": "step2000-tokens8B", "cfg": "K-ch2", "ppl": 88.09199009081975, "sec": 95.66214776039124}
