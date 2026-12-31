@@ -37,9 +37,9 @@ per-token quantizer spends its whole range on it.
   position (`R_t·μ̃`, added back after dequantization; nothing stored per token). Better than constant
   centering in all 54 matched settings (9 models × 512/2048 tokens × 4/3/2 bits). 4-bit per-token keys come
   within 0.7% of per-channel on Pythia-1B/1.4B/2.8B at both lengths; on Qwen2.5 it cuts the 4-bit gap from
-  21.8 to 16.4 perplexity (per-channel 16.1). At 2 bits, per-token keys now *beat* per-channel on 5 of 9
-  models (Pythia-70M/1B/1.4B, SmolLM2-135M/360M) for at least one context length; per-channel still wins on
-  Pythia-160M/410M, Qwen2.5 and at 2048 tokens on Pythia-1.4B/2.8B.
+  21.8 to 16.4 perplexity (per-channel 16.1). At 2 bits, per-token keys beat per-channel in only 7 of
+  18 model/context settings (3 of 9 models at 2048 tokens; both lengths only for Pythia-1B and SmolLM2-135M);
+  per-channel wins the rest, including all Qwen2.5, Pythia-160M/410M and Pythia-2.8B settings.
 - **Downstream (LAMBADA, all 5153 passages, paired McNemar tests).** Naive 4-bit per-token keys: Pythia-410M
   51.6% → 4.5%, Qwen2.5 52.5% → 9.5%, Pythia-2.8B 63.8% → 39.1%. Centred 4-bit per-token keys stay within 1.3
   points of fp16 on five of six models; position-aware keys are indistinguishable from per-channel on Pythia-1B/1.4B/2.8B
