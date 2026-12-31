@@ -14,8 +14,8 @@
 \setbeamertemplate{itemize items}{\color{accent}\textbullet}
 \newcommand{\hl}[1]{\textcolor{warm}{\textbf{#1}}}
 
-\title{Key Centering Makes Per-Token KV-Cache Quantization Work}
-\subtitle{Most of the key cache is a constant that attention ignores}
+\title{The Key Cache Learns a Constant}
+\subtitle{How the key offset grows in training, and centred per-token vs per-channel keys}
 \author{Saumya Roy}
 \institute{KTH Royal Institute of Technology}
 \date{}
@@ -81,7 +81,7 @@
     \mathrm{softmax}_t\big(q^\top(k_t-\mu)\big)=\mathrm{softmax}_t\big(q^\top k_t\big)
   \]
   \begin{itemize}
-    \item Subtract a calibrated per-head mean before caching: \hl{exact}, no per-token storage, nothing added back.
+    \item Subtract a calibrated per-head mean before caching (as in SageAttention): \hl{exact}, no per-token storage, nothing added back.
     \item But the offset is exactly what sets a per-token quantizer's range.
     \item \textbf{Centering first} is what makes the known transforms work:
     \begin{itemize}
@@ -116,10 +116,11 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{RoPE rotates part of the offset: center by position}
+\begin{frame}{RoPE rotates part of the offset: center before RoPE}
   \begin{itemize}
+    \item Prior work: CarrierKV (Nov 2026) and PRO-KV (Dec 2026) propose this correction independently; we evaluate it against per-channel keys.
     \item Post-RoPE key: $k_t=R_t\tilde k_t$. A constant pre-RoPE offset $\tilde\mu$ becomes $R_t\tilde\mu$, which depends on position.
-    \item \textbf{Position-aware centering}: cache $k_t-R_t\tilde\mu$, add $R_t\tilde\mu$ back after dequantizing.
+    \item \textbf{Pre-RoPE (position-aware) centering}: cache $k_t-R_t\tilde\mu$, add $R_t\tilde\mu$ back after dequantizing.
     \item Computed from the position alone, as a RoPE kernel already does: still exact, still no per-token storage.
   \end{itemize}
   \vspace{0.5em}

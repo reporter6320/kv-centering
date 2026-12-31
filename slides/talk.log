@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  13 DEC 2026 03:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.11)  31 DEC 2026 05:17
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -951,7 +951,7 @@ Package pdftex.def Info: ../paper/figures/dynamics.pdf  used on input line 117.
 <../paper/figures/long.pdf, id=247, 483.66641pt x 151.767pt>
 File: ../paper/figures/long.pdf Graphic file (type pdf)
 <use ../paper/figures/long.pdf>
-Package pdftex.def Info: ../paper/figures/long.pdf  used on input line 140.
+Package pdftex.def Info: ../paper/figures/long.pdf  used on input line 141.
 (pdftex.def)             Requested size: 378.42044pt x 118.74367pt.
  [9
 
@@ -982,7 +982,7 @@ Package rerunfilecheck Info: File `talk.out' has not changed.
 Here is how much of TeX's memory you used:
  21508 strings out of 476106
  411206 string characters out of 5793932
- 1931975 words of memory out of 5000000
+ 1932975 words of memory out of 5000000
  43018 multiletter control sequences out of 15000+600000
  599667 words of font info for 133 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
@@ -1003,7 +1003,7 @@ msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.pfb></usr
 /share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.pfb></usr/share/texlive/t
 exmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts
 /type1/urw/times/utmri8a.pfb>
-Output written on talk.pdf (12 pages, 375389 bytes).
+Output written on talk.pdf (12 pages, 375922 bytes).
 PDF statistics:
  366 PDF objects out of 1000 (max. 8388607)
  205 compressed objects within 3 object streams

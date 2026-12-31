@@ -168,8 +168,8 @@ Section~\ref{sec:pctr} removes the drift at its source.
 
 \subsection{Position-aware centering}
 \label{sec:pctr}
-A constant post-RoPE mean misses the part of the offset that RoPE rotates.
-Position-aware centering (\S\ref{sec:setup}) subtracts that part too, as an exact function of position.
+A constant post-RoPE mean misses the part of the offset that RoPE rotates, as CarrierKV~\cite{luo2026carrierkv} and PRO-KV~\cite{mohamed2026prokv} show on 3--14B models.
+Their correction, position-aware centering (\S\ref{sec:setup}), subtracts that part too, as an exact function of position; here we compare it with per-channel keys and across bit widths on smaller models.
 Table~\ref{tab:pctr} compares it with constant centering under the same smoothing and rotation, on all six Pythia sizes, at 512 and 2048 tokens, with calibration on 512-token windows as before; Table~\ref{tab:pctr_other} repeats this for SmolLM2 and Qwen2.5, which apply RoPE to every channel and use grouped-query attention.
 Position-aware centering is better than constant centering in all \PCTRCELLS{} matched comparisons (9 models $\times$ 2 context lengths $\times$ 3 bit widths), and on Pythia the improvement grows as the bit width falls: the excess perplexity over fp16 shrinks by 1.0--4.4$\times$ at 4 bits, \PCTRTHREE{} at 3 bits and \PCTRTWO{} at 2 bits.
 (Outside the matched set it is not universal: with rotation but no smoothing, SmolLM2-135M is slightly better with constant centering, 19.95 vs 20.06.)
