@@ -113,6 +113,68 @@ def fig_dynamics(B, Bs):
     plt.close(fig)
 
 
+def olmo_tokens(rev):
+    import re
+    return float(re.search(r"tokens(\d+)B", rev).group(1)) * 1e9
+
+
+def fig_olmo(Bs, Op, Os):
+    """Offset share and 4-bit damage over training for OLMo-1B and OLMo-2-1B, Pythia for reference."""
+    if not Os:
+        return {}
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.2))
+    ax = axes[0]
+    for sz in ("70m", "160m", "410m", "1b", "2.8b"):
+        pts = sorted((max(step_num(r["rev"]), 1) * 2.097e6, layer_mean(r["layers"], "k_meanfrac"))
+                     for r in Bs if size_of(r["model"]) == sz)
+        if pts:
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=INK2, lw=0.8, alpha=0.6,
+                    label="Pythia (each size)" if sz == "70m" else None)
+    fams = {"OLMo-1B-hf": ("OLMo-1B", C1, "o"), "OLMo-2-0425-1B": ("OLMo-2-1B (QK-norm)", C2, "s")}
+    out = {}
+    for key, (lab, col, mk) in fams.items():
+        pts = sorted((max(olmo_tokens(r["rev"]), 1e8), layer_mean(r["layers"], "k_meanfrac"))
+                     for r in Os if r["model"].endswith(key))
+        if pts:
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, marker=mk, label=lab)
+            out[lab] = pts
+    ax.set_xscale("log")
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("training tokens (0 plotted at $10^8$)")
+    ax.set_ylabel(r"key offset share $\rho_K$")
+    ax.set_title("(a) offset share over training", loc="left", fontsize=8)
+    ax.legend(fontsize=5.5, loc="upper left")
+    t = defaultdict(dict)
+    for r in Op:
+        t[(r["model"], r["rev"])][r["cfg"]] = r["ppl"]
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+    for ax, (key, (lab, col, mk)), letter in zip(axes[1:], fams.items(), "bc"):
+        revs = sorted({rev for (m, rev) in t if m.endswith(key) and olmo_tokens(rev) >= 1e9},
+                      key=olmo_tokens)
+        if not revs:
+            continue
+        x = [olmo_tokens(r) for r in revs]
+        for cfg, c, m, l in (("K-tok4", C2, "o", "per-token"), ("K-tok4+ctr", C1, "s", "per-token + ctr"),
+                             ("K-ch4", C3, "^", "per-channel")):
+            ax.plot(x, [t[(f"allenai/{key}", r)].get(cfg, float("nan")) / t[(f"allenai/{key}", r)]["fp"]
+                        for r in revs], color=c, marker=m, label=l)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.axhline(1, color=INK2, lw=0.8)
+        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 1.1, 1.2, 1.5, 2, 5)))
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.yaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("training tokens")
+        ax.set_ylabel("PPL / PPL$_{fp}$ (4-bit keys)")
+        ax.set_title(f"({letter}) {lab}", loc="left", fontsize=8)
+    axes[1].legend(fontsize=6, loc="upper left")
+    fig.tight_layout(w_pad=1.2)
+    fig.savefig(os.path.join(FIG, "olmo.pdf"))
+    fig.savefig(os.path.join(FIG, "olmo.png"), dpi=200)
+    plt.close(fig)
+    return out
+
+
 def fig_layers(As):
     """Fig. 1: per-layer key/value offset share at the final checkpoint."""
     if not As:
@@ -757,6 +819,8 @@ if __name__ == "__main__":
     Dp, Ds = load("D_ppl.jsonl"), load("D_stats.jsonl")
     B, Bs = B + Dp, Bs + Ds  # Pythia-1B training checkpoints join the training sweep
     fig_dynamics(B, Bs)
+    Op, Os = load("O_ppl.jsonl"), load("O_stats.jsonl")
+    fig_olmo(Bs, Op, Os)
     pts = fig_dose(A, As, B, Bs, Cp, Cs)
     table_general(Cp, Cs)
     fig_bits()

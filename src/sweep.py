@@ -189,6 +189,29 @@ def sweep_c():
         drop_cache(model)
 
 
+CONFIGS_O = [C(), C("tok", 4), C("tok", 4, center_k=True), C("ch", 4),
+             C("tok", 2, center_k=True), C("ch", 2)]
+REVS_O = {
+    "allenai/OLMo-1B-hf": ["step1000-tokens4B", "step2000-tokens8B", "step4000-tokens16B",
+                           "step10000-tokens41B", "step16000-tokens67B", "step30000-tokens125B",
+                           "step66000-tokens276B", "step117850-tokens494B", "step330000-tokens1383B",
+                           "step738020-tokens3094B"],
+    "allenai/OLMo-2-0425-1B": ["stage1-step0-tokens0B", "stage1-step300-tokens1B",
+                               "stage1-step10000-tokens21B", "stage1-step20000-tokens42B",
+                               "stage1-step40000-tokens84B", "stage1-step80000-tokens168B",
+                               "stage1-step160000-tokens336B", "stage1-step330000-tokens693B",
+                               "stage1-step660000-tokens1385B", "stage1-step1300000-tokens2727B",
+                               "stage1-step1907359-tokens4001B"],
+}
+
+
+def sweep_o(model):
+    """Training dynamics of a second family: OLMo-1B and OLMo-2-1B (QK-norm) checkpoints."""
+    for rev in REVS_O[model]:
+        run(model, rev, CONFIGS_O, f"{RES}/O_ppl.jsonl", f"{RES}/O_stats.jsonl")
+        drop_cache(model)
+
+
 def with_retry(fn, *a, tries=5):
     for i in range(tries):
         try:
@@ -211,5 +234,9 @@ if __name__ == "__main__":
             with_retry(sweep_d28)
         elif p == "E":
             with_retry(sweep_e)
+        elif p == "O1":
+            with_retry(sweep_o, "allenai/OLMo-1B-hf")
+        elif p == "O2":
+            with_retry(sweep_o, "allenai/OLMo-2-0425-1B")
         else:
             with_retry(sweep_b, p[1:])

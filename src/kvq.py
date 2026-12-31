@@ -405,7 +405,7 @@ def load_model(name: str, revision: str = "main", dtype=torch.float32):
     from transformers import AutoModelForCausalLM
 
     src, extra = name, {}
-    if revision != "main":
+    if revision != "main" and name.startswith("EleutherAI/pythia"):
         # Some Pythia checkpoint branches (e.g. pythia-2.8b stepN) carry the FINAL model's
         # model.safetensors (same hash as on main) next to the real checkpoint, which is
         # either sharded safetensors or pytorch_model.bin; transformers would pick the
