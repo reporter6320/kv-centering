@@ -77,6 +77,22 @@ Centred per-token and per-channel quantization stay close to fp16 at every check
 This has a practical implication.
 Quantization recipes are often tuned on small or briefly trained models; this result suggests such models can seriously underestimate how fragile per-token key quantization is in fully trained ones, and that the fragility should be expected to grow with training length.
 
+\paragraph{A second family: OLMo.}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/olmo.pdf}
+  \caption{\textbf{Training dynamics in OLMo-1B and OLMo-2-1B} (ten and eleven public checkpoints, up to 3.1T and 4.0T tokens; Pythia's 300B-token runs in grey for reference). (a) In both OLMo models $\rho_K$ grows early and levels off at 0.37--0.43, like Pythia-1B and unlike the other Pythia sizes. (b) Accordingly, naive 4-bit per-token keys cost at most \OLMODMGMAX{} perplexity at every checkpoint. (c) 2-bit damage nevertheless keeps growing in the last trillion tokens with $\rho_K$ flat; per-channel keys (dashed) stay ahead of centred per-token keys (solid) at every trained checkpoint.}
+  \label{fig:olmo}
+\end{figure}
+To test whether these dynamics are specific to Pythia, we repeat the checkpoint analysis on OLMo-1B~\cite{groeneveld2024olmo} (no QK normalization) and OLMo-2-1B~\cite{olmo2025olmo2} (RMSNorm on queries and keys before RoPE), which were trained ten to thirteen times longer than Pythia (Fig.~\ref{fig:olmo}).
+In OLMo-1B, $\rho_K$ rises from 0.09 to 0.43 over the first 125B tokens and then stays flat for the remaining 3T tokens; in OLMo-2-1B it rises more slowly, from 0.12 at initialization to 0.36 by 700B tokens, and then stays flat, with no layer above 0.57.
+Neither model develops the large offset of most Pythia sizes, and, as the offset share predicts, naive 4-bit per-token keys stay within \OLMODMGMAX{} of fp16 perplexity at every checkpoint.
+Adding the \DOSENOLMO{} trained OLMo checkpoints to the points of Fig.~\ref{fig:dose} leaves the rank correlation essentially unchanged (Spearman \DOSESPALL{} over \DOSENALL{} points); within OLMo alone the correlation is weak (0.40), because every checkpoint sits in the low-$\rho_K$ region where the damage is near the noise floor.
+QK normalization does not prevent an offset (OLMo-2-1B reaches nearly the same $\rho_K$ as OLMo-1B), so OLMo does not tell us which design choice keeps $\rho_K$ low; it does show that a large offset is not universal.
+Two observations temper the picture.
+First, 2-bit damage keeps growing in the last trillion tokens while $\rho_K$ is flat (OLMo-1B, centred per-token: from $1.22\times$ to $1.59\times$ the fp16 perplexity between 1.4T and 3.1T tokens), so long training makes keys harder to quantize through something other than the offset as well.
+Second, with a constant mean, centred 2-bit per-token keys trail per-channel keys at every trained OLMo checkpoint, as on Pythia.
+
 The usual outlier statistic, the ratio of the largest to the median channel magnitude, does not show this.
 For Pythia-70M it peaks around step 4k and then \emph{decreases} while naive per-token quantization degrades by an order of magnitude (Appendix~\ref{app:ratio}).
 That ratio measures how unequal the channels are; per-token quantization is damaged by how \emph{constant} they are.
@@ -89,7 +105,7 @@ That ratio measures how unequal the channels are; per-token quantization is dama
   \begin{minipage}[t]{0.49\linewidth}
     \centering
     \includegraphics[width=\linewidth]{figures/dose.pdf}
-    \caption{\textbf{Offset share predicts per-token damage.} Each point is one model or checkpoint (trained checkpoints only, step $\geq$ 512). Filled: naive 4-bit per-token keys; open: after centering and smoothing. Along Pythia's training trajectories damage stays small until $\rho_K\approx0.8$ and then grows steeply; Spearman $\rho_s=\DOSESP$ over all points. Labelled outliers: Qwen2.5 has a moderate mean but a few saturated layers; Pythia-1.4B has saturated late layers that hurt less.}
+    \caption{\textbf{Offset share predicts per-token damage.} Each point is one model or checkpoint (trained checkpoints only, step $\geq$ 512). Filled: naive 4-bit per-token keys; open: after centering and smoothing. Along Pythia's training trajectories damage stays small until $\rho_K\approx0.8$ and then grows steeply; Spearman $\rho_s=\DOSESP$ over all points shown (\DOSESPALL{} with the OLMo checkpoints of Fig.~\ref{fig:olmo} added). Labelled outliers: Qwen2.5 has a moderate mean but a few saturated layers; Pythia-1.4B has saturated late layers that hurt less.}
     \label{fig:dose}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.49\linewidth}

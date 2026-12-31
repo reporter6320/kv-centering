@@ -20,7 +20,7 @@ This is a small-scale study.
 The largest model is 2.8B parameters, evaluation is mainly perplexity on WikiText-2 with 512- and 2048-token windows, our only downstream task is LAMBADA (5153 passages; paired tests resolve differences of about one point), and contexts beyond 2048 tokens are tested only on SmolLM2 and Qwen2.5, up to 8192 tokens. Position-aware centering assumes RoPE and a pre-RoPE offset that is the same at every position; models with other position encodings may need a different treatment. We estimate offsets offline, whereas CarrierKV and PRO-KV estimate them per prompt, and we have not measured the cost in a real kernel, which CarrierKV (in hardware) and PRO-KV (in vLLM) do.
 Quantization is simulated (fake-quantized in fp32), so we report no measured kernel speedups; the throughput numbers come from an analytical model with datasheet constants and should be read as upper bounds.
 Calibration is cheap and robust in our tests (\S\ref{sec:calib}), but we test only two calibration domains.
-Finally, our training-dynamics evidence comes from one training run per model size, all from one model family; whether $\rho_K$ grows the same way under other optimizers, data or architectures is open.
+Finally, our training-dynamics evidence comes from one training run per model: five Pythia sizes and two OLMo models. The large offset appears in four of the Pythia runs and in neither OLMo run, and we cannot tell from these runs which difference in architecture, data or optimization decides whether it forms.
 
 \section{Conclusion}
 In trained Pythia models, most of the key cache is a constant offset that attention ignores but per-token quantizers do not, and that offset is learned late in training.

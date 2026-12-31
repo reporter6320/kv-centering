@@ -96,7 +96,7 @@
   \begin{columns}[T]
     \column{0.48\textwidth}
     \includegraphics[width=\linewidth]{dose.pdf}\\[-0.3em]
-    \centering\small Spearman 0.92 across sizes, 49 checkpoints, families
+    \centering\small Spearman 0.92 over 72 models and checkpoints (with OLMo)
     \column{0.48\textwidth}
     \includegraphics[width=\linewidth]{bits.pdf}\\[-0.3em]
     \centering\small $\Delta b=\tfrac12\log_2\tfrac{1}{1-\rho_K}$; $r=0.88$ over 168 layers
@@ -114,6 +114,15 @@
       \item Per-token failure is a \hl{late-training} effect: test recipes on final checkpoints.
     \end{itemize}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Not universal: OLMo-1B and OLMo-2-1B}
+  \includegraphics[width=\linewidth]{olmo.pdf}
+  \begin{itemize}
+    \item Trained 10--13$\times$ longer than Pythia, yet $\rho_K$ levels off at 0.37--0.43 (QK-norm or not).
+    \item As $\rho_K$ predicts, 4-bit per-token keys stay within 1.4\% of fp16 at every checkpoint.
+    \item 2-bit damage still grows late with $\rho_K$ flat: the offset is not the whole story.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{RoPE rotates part of the offset: center before RoPE}

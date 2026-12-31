@@ -24,10 +24,13 @@ Softmax attention ignores it (`q·(k − c)` shifts every logit of a query by th
 per-token quantizer spends its whole range on it.
 
 - The **key offset share** ρ_K predicts per-token key-quantization damage across 6 Pythia sizes,
-  49 training checkpoints, SmolLM2 and Qwen2.5 (Spearman 0.92). Pythia-1B, the only size with a small
+  49 training checkpoints, SmolLM2, Qwen2.5 and 20 OLMo checkpoints (Spearman 0.92 over 72 points). Pythia-1B, the only size with a small
   offset (ρ_K = 0.49), is also the only Pythia size whose keys quantize well per token.
 - Over Pythia's training ρ_K grows to 0.80–0.96 (in Pythia-1B it levels off near 0.5), and 4-bit per-token keys break only late in
   training (up to 17× the fp16 perplexity); the usual max/median outlier ratio falls meanwhile.
+- In OLMo-1B and OLMo-2-1B (public checkpoints up to 3–4T tokens), ρ_K instead levels off at 0.37–0.43 and
+  4-bit per-token keys stay within 1.4% of fp16 throughout: a large offset is not universal. 2-bit damage
+  still grows late in training with ρ_K flat.
 - Centering recovers about ½·log₂(1/(1−ρ_K)) bits (PRO-KV's 1/(1−ρ) error reduction in bit units); measured on 168 layers, r = 0.88.
 - Subtracting a calibrated key mean is exact and free. On high-offset Pythia models, smoothing and
   Hadamard rotation *hurt* uncentered keys; after centering they help. With center + smooth + rotate,
@@ -85,7 +88,7 @@ cd ../paper && latexmk -pdf main.tex
 | Path | Contents |
 |---|---|
 | `src/kvq.py` | Simulated KV-cache quantization hook (per-token / per-channel), centering, smoothing, rotation, statistics |
-| `src/sweep.py` | Experiment driver: scale sweep (A), training dynamics (B), other families (C) |
+| `src/sweep.py` | Experiment driver: scale sweep (A), training dynamics (B), other families (C), OLMo checkpoints (O1, O2) |
 | `src/bits.py` | Test of the ½·log₂(1/(1−ρ)) model |
 | `src/roofline.py` | Decode roofline model |
 | `src/analyze.py`, `src/teaser.py` | Figures, LaTeX tables and macros |

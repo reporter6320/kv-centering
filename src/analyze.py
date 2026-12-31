@@ -147,27 +147,29 @@ def fig_olmo(Bs, Op, Os):
     t = defaultdict(dict)
     for r in Op:
         t[(r["model"], r["rev"])][r["cfg"]] = r["ppl"]
-    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
-    for ax, (key, (lab, col, mk)), letter in zip(axes[1:], fams.items(), "bc"):
-        revs = sorted({rev for (m, rev) in t if m.endswith(key) and olmo_tokens(rev) >= 1e9},
-                      key=olmo_tokens)
-        if not revs:
-            continue
-        x = [olmo_tokens(r) for r in revs]
-        for cfg, c, m, l in (("K-tok4", C2, "o", "per-token"), ("K-tok4+ctr", C1, "s", "per-token + ctr"),
-                             ("K-ch4", C3, "^", "per-channel")):
-            ax.plot(x, [t[(f"allenai/{key}", r)].get(cfg, float("nan")) / t[(f"allenai/{key}", r)]["fp"]
-                        for r in revs], color=c, marker=m, label=l)
+    # (b) 4-bit excess over fp16 in percent, (c) 2-bit ratio; both models, linear y
+    for ax, cfgs, ylab, title in (
+            (axes[1], (("K-tok4", "per-token"), ("K-ch4", "per-channel")),
+             r"excess PPL over fp16 (\%), 4-bit keys", "(b) 4-bit keys"),
+            (axes[2], (("K-tok2+ctr", "per-token + ctr"), ("K-ch2", "per-channel")),
+             r"PPL / PPL$_{fp}$, 2-bit keys", "(c) 2-bit keys")):
+        for key, (lab, col, mk) in fams.items():
+            revs = sorted({rev for (m, rev) in t if m.endswith(key) and olmo_tokens(rev) >= 1e9},
+                          key=olmo_tokens)
+            if not revs:
+                continue
+            x = [olmo_tokens(r) for r in revs]
+            for (cfg, cl), ls in zip(cfgs, ("-", "--")):
+                y = [t[(f"allenai/{key}", r)][cfg] / t[(f"allenai/{key}", r)]["fp"] for r in revs]
+                if ax is axes[1]:
+                    y = [100 * (v - 1) for v in y]
+                ax.plot(x, y, color=col, marker=mk, ls=ls, ms=3, label=f"{lab.split(' ')[0]}, {cl}")
         ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.axhline(1, color=INK2, lw=0.8)
-        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 1.1, 1.2, 1.5, 2, 5)))
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-        ax.yaxis.set_minor_formatter(NullFormatter())
         ax.set_xlabel("training tokens")
-        ax.set_ylabel("PPL / PPL$_{fp}$ (4-bit keys)")
-        ax.set_title(f"({letter}) {lab}", loc="left", fontsize=8)
-    axes[1].legend(fontsize=6, loc="upper left")
+        ax.set_ylabel(ylab, fontsize=7)
+        ax.set_title(title, loc="left", fontsize=8)
+        ax.legend(fontsize=5, loc="upper left")
+    axes[1].set_ylim(bottom=0)
     fig.tight_layout(w_pad=1.2)
     fig.savefig(os.path.join(FIG, "olmo.pdf"))
     fig.savefig(os.path.join(FIG, "olmo.png"), dpi=200)
@@ -755,6 +757,14 @@ def macros(A, As, B, Bs, Cp, Cs):
     M["RHOEND"] = rng([layer_mean(r["layers"], "k_meanfrac") for r in late])
     d = json.load(open(os.path.join(RES, "dose.json"))) if os.path.exists(os.path.join(RES, "dose.json")) else {}
     M["DOSESP"] = f"{d.get('spearman', float('nan')):.2f}"
+    fo = os.path.join(RES, "olmo_dose.json")
+    if os.path.exists(fo):
+        o = json.load(open(fo))
+        M["DOSESPALL"] = f"{o['spearman_all']:.2f}"
+        M["DOSENALL"] = str(o["n_all"])
+        M["DOSENOLMO"] = str(o["n_olmo"])
+        M["OLMORHOMAX"] = f"{o['rho_max_olmo']:.2f}"
+        M["OLMODMGMAX"] = f"{100 * (o['ratio_max_olmo'] - 1):.1f}\\%"
     rows = load("bits.jsonl")
     if rows:
         xs = [r["pred_bits"] for r in rows]
@@ -843,6 +853,23 @@ if __name__ == "__main__":
         print(f"dose: n={len(pts)} pearson(rho, log ratio)={r:.3f} spearman={sp:.3f}")
         json.dump({"n": len(pts), "pearson": r, "spearman": sp, "pts": pts},
                   open(os.path.join(RES, "dose.json"), "w"), indent=1)
+        # OLMo checkpoints (>= 1B tokens) added to the same rank correlation
+        t = defaultdict(dict)
+        for q in Op:
+            t[(q["model"], q["rev"])][q["cfg"]] = q["ppl"]
+        op = [(layer_mean(q["layers"], "k_meanfrac"),
+               t[(q["model"], q["rev"])]["K-tok4"] / t[(q["model"], q["rev"])]["fp"])
+              for q in Os if olmo_tokens(q["rev"]) >= 1e9 and "K-tok4" in t[(q["model"], q["rev"])]]
+        def spear(v):
+            a, b = ranks([x for x, _ in v]), ranks([y for _, y in v])
+            m = len(v)
+            return 1 - 6 * sum((i - j) ** 2 for i, j in zip(a, b)) / (m * (m * m - 1))
+        allp = [(p[0], p[1]) for p in pts] + op
+        if op:
+            json.dump({"n_olmo": len(op), "spearman_olmo": spear(op), "n_all": len(allp),
+                       "spearman_all": spear(allp), "rho_max_olmo": max(x for x, _ in op),
+                       "ratio_max_olmo": max(y for _, y in op)},
+                      open(os.path.join(RES, "olmo_dose.json"), "w"), indent=1)
     fig_layers(As)
     fig_roofline()
     if A:
