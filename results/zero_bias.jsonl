@@ -1,0 +1,6 @@
+{"model": "EleutherAI/pythia-70m", "zero_nonrot_kbias": false, "rho_K": 0.959, "fp": 66.813, "K-tok4": 6.968, "K-tok4+ctr": 1.847, "K-tok2+ctr": 7.319, "K-ch4": 1.063, "K-ch2": 2.538}
+{"model": "EleutherAI/pythia-70m", "zero_nonrot_kbias": true, "rho_K": 0.606, "fp": 66.813, "K-tok4": 2.47, "K-tok4+ctr": 1.847, "K-tok2+ctr": 7.238, "K-ch4": 1.064, "K-ch2": 2.539}
+{"model": "EleutherAI/pythia-160m", "zero_nonrot_kbias": false, "rho_K": 0.905, "fp": 39.004, "K-tok4": 13.633, "K-tok4+ctr": 2.372, "K-tok2+ctr": 27.175, "K-ch4": 1.153, "K-ch2": 6.453}
+{"model": "EleutherAI/pythia-160m", "zero_nonrot_kbias": true, "rho_K": 0.544, "fp": 39.004, "K-tok4": 4.231, "K-tok4+ctr": 2.38, "K-tok2+ctr": 26.232, "K-ch4": 1.161, "K-ch2": 6.337}
+{"model": "EleutherAI/pythia-410m", "zero_nonrot_kbias": false, "rho_K": 0.8, "fp": 22.572, "K-tok4": 4.733, "K-tok4+ctr": 1.672, "K-tok2+ctr": 21.663, "K-ch4": 1.147, "K-ch2": 3.221}
+{"model": "EleutherAI/pythia-410m", "zero_nonrot_kbias": true, "rho_K": 0.542, "fp": 22.572, "K-tok4": 2.677, "K-tok4+ctr": 1.658, "K-tok2+ctr": 21.491, "K-ch4": 1.155, "K-ch2": 3.266}

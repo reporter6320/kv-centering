@@ -1,2 +1,33 @@
 {"setting": "adam-fp32", "step": 0, "bias_rms_rot": 0.0, "bias_rms_nonrot": 0.0}
 {"setting": "adam-fp32", "step": 250, "bias_rms_rot": 0.10917471424813728, "bias_rms_nonrot": 6.0569073262669974e-05, "loss": 6.386252403259277}
+{"setting": "adam-fp32", "step": 500, "bias_rms_rot": 0.19201606318743314, "bias_rms_nonrot": 0.000214673045926187, "loss": 5.635221481323242}
+{"setting": "adam-fp32", "step": 750, "bias_rms_rot": 0.2616456306858029, "bias_rms_nonrot": 0.0003812120589993523, "loss": 5.7456793785095215}
+{"setting": "adam-fp32", "step": 1000, "bias_rms_rot": 0.3250525679623162, "bias_rms_nonrot": 0.0004811922915711201, "loss": 5.634826183319092}
+{"setting": "adam-fp32", "step": 1250, "bias_rms_rot": 0.3794760058099732, "bias_rms_nonrot": 0.000560188913196845, "loss": 5.346751689910889}
+{"setting": "adam-fp32", "step": 1500, "bias_rms_rot": 0.4303959035419885, "bias_rms_nonrot": 0.000690077696017439, "loss": 5.314235687255859}
+{"setting": "adam-fp32", "step": 1750, "bias_rms_rot": 0.4746337460512517, "bias_rms_nonrot": 0.0009571145265006374, "loss": 5.306516170501709}
+{"setting": "adam-fp32", "step": 2000, "bias_rms_rot": 0.5134366588388287, "bias_rms_nonrot": 0.001096806976668513, "loss": 4.889001846313477}
+{"setting": "adam-fp32", "step": 2250, "bias_rms_rot": 0.5493146701361454, "bias_rms_nonrot": 0.0013153053647246623, "loss": 5.180631160736084}
+{"setting": "adam-fp32", "step": 2500, "bias_rms_rot": 0.5786717767562154, "bias_rms_nonrot": 0.0015359344738713732, "loss": 5.003537654876709}
+{"setting": "adam-fp32", "step": 2750, "bias_rms_rot": 0.6087206175741364, "bias_rms_nonrot": 0.0016475379367709316, "loss": 4.922246932983398}
+{"setting": "adam-fp32", "step": 3000, "bias_rms_rot": 0.6358265271474581, "bias_rms_nonrot": 0.0017469802472520305, "loss": 4.570652484893799}
+{"setting": "adam-bf16", "step": 0, "bias_rms_rot": 0.0, "bias_rms_nonrot": 0.0}
+{"setting": "adam-bf16", "step": 250, "bias_rms_rot": 0.10877943848171687, "bias_rms_nonrot": 0.01592559926843598, "loss": 6.386353015899658}
+{"setting": "adam-bf16", "step": 500, "bias_rms_rot": 0.1915259035929303, "bias_rms_nonrot": 0.02470501031073899, "loss": 5.634815216064453}
+{"setting": "adam-bf16", "step": 750, "bias_rms_rot": 0.2608759461972013, "bias_rms_nonrot": 0.030476441791783587, "loss": 5.74609375}
+{"setting": "adam-bf16", "step": 1000, "bias_rms_rot": 0.3241808880679051, "bias_rms_nonrot": 0.03470843096289703, "loss": 5.635192394256592}
+{"setting": "adam-bf16", "step": 1250, "bias_rms_rot": 0.3781968830683354, "bias_rms_nonrot": 0.03614517351663313, "loss": 5.347868919372559}
+{"setting": "adam-bf16", "step": 1500, "bias_rms_rot": 0.4293240961151724, "bias_rms_nonrot": 0.03830942961453941, "loss": 5.314032554626465}
+{"setting": "adam-bf16", "step": 1750, "bias_rms_rot": 0.4727184475415926, "bias_rms_nonrot": 0.041490904791180144, "loss": 5.305734157562256}
+{"setting": "adam-bf16", "step": 2000, "bias_rms_rot": 0.5114556065491231, "bias_rms_nonrot": 0.045238932182758186, "loss": 4.889806270599365}
+{"setting": "adam-bf16", "step": 2250, "bias_rms_rot": 0.547980240722299, "bias_rms_nonrot": 0.04748796980437933, "loss": 5.179247856140137}
+{"setting": "adam-bf16", "step": 2500, "bias_rms_rot": 0.5774063657118528, "bias_rms_nonrot": 0.049586453736982054, "loss": 5.001749515533447}
+{"setting": "adam-bf16", "step": 2750, "bias_rms_rot": 0.6071117382128742, "bias_rms_nonrot": 0.0509759044696094, "loss": 4.921285152435303}
+{"setting": "adam-bf16", "step": 3000, "bias_rms_rot": 0.6341726967085866, "bias_rms_nonrot": 0.05255650727933701, "loss": 4.56972074508667}
+{"setting": "adam-bf16-eps1e-3", "step": 0, "bias_rms_rot": 0.0, "bias_rms_nonrot": 0.0}
+{"setting": "adam-bf16-eps1e-3", "step": 250, "bias_rms_rot": 0.00022088253361011258, "bias_rms_nonrot": 6.196500745927152e-07, "loss": 6.985017776489258}
+{"setting": "adam-bf16-eps1e-3", "step": 500, "bias_rms_rot": 0.0021939588818978917, "bias_rms_nonrot": 1.1784719176012785e-06, "loss": 6.312936305999756}
+{"setting": "adam-bf16-eps1e-3", "step": 750, "bias_rms_rot": 0.006211750320854253, "bias_rms_nonrot": 2.24948142810313e-06, "loss": 6.413313388824463}
+{"setting": "adam-bf16-eps1e-3", "step": 1000, "bias_rms_rot": 0.014754267394127092, "bias_rms_nonrot": 5.38600702009748e-06, "loss": 6.215010166168213}
+{"setting": "adam-bf16-eps1e-3", "step": 1250, "bias_rms_rot": 0.02925174634810339, "bias_rms_nonrot": 9.460911230483682e-06, "loss": 5.943603992462158}
+{"setting": "adam-bf16-eps1e-3", "step": 1500, "bias_rms_rot": 0.04629965818836212, "bias_rms_nonrot": 1.4133816012846131e-05, "loss": 5.835474491119385}
