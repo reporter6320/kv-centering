@@ -72,7 +72,7 @@ Limitations: models up to 2.8B, WikiText-2 perplexity (512 and 2048 tokens) plus
 
 ## Reproduce
 
-Runs on a 4-core CPU with 16 GB RAM (about eight hours for everything).
+Runs on a 4-core CPU with 16 GB RAM (about forty hours for everything).
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cpu
