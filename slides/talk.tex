@@ -138,7 +138,7 @@
   \begin{itemize}\small
     \item Key mean $=W_K\,\mathbb{E}[x]+b_K$: input mean early, learned bias late in small models (95\% in 70M; 14\% in 2.8B).
     \item 99.7\% of the bias energy is in the channels RoPE leaves unrotated: no effect, zero exact gradient, yet Adam moves it 30--40\% of its maximum.
-    \item Zeroing it: exact, no data, naive 4-bit damage $1.8$--$3.2\times$ lower.
+    \item Zeroing it: exact, no data, naive 4-bit damage $1.8$--$3.2\times$ lower on 70M--410M (little on 2.8B).
   \end{itemize}
 \end{frame}
 

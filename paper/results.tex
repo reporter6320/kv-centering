@@ -109,7 +109,7 @@ That ratio measures how unequal the channels are; per-token quantization is dama
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Zeroing the non-rotary key bias.} Perplexity relative to fp16 on WikiText-2 (32 sequences of 512 tokens). Setting the key bias in the channels RoPE does not rotate to zero leaves the fp16 model unchanged to every printed digit, halves to thirds the damage of naive 4-bit per-token keys and needs no data. Calibrated centering, which also removes the input-mean part of the offset, remains better; 2-bit keys are essentially unchanged.}
+  \caption{\textbf{Zeroing the non-rotary key bias.} Perplexity relative to fp16 on WikiText-2 (32 sequences of 512 tokens). Setting the key bias in the channels RoPE does not rotate to zero leaves the fp16 model unchanged to every printed digit, halves to thirds the damage of naive 4-bit per-token keys and needs no data. Calibrated centering, which also removes the input-mean part of the offset, remains better; 2-bit keys are essentially unchanged. $^\dagger$Run in bf16 to fit in memory (so fp16 perplexity moves in the last digit), 4-bit configurations only.}
   \label{tab:zerobias}
   \small
   \input{tab_zerobias}
@@ -148,7 +148,7 @@ We therefore read the growth as an optimizer-driven drift along a direction the 
 
 \paragraph{A data-free partial fix.}
 Because the non-rotary key bias has no effect on the model, it can simply be set to zero.
-Table~\ref{tab:zerobias} shows that this is exact (fp16 perplexity is unchanged) and lowers $\rho_K$ from 0.80--0.96 to 0.54--0.61, which cuts the damage of naive 4-bit per-token keys by $1.8$--$3.2\times$ without calibration data.
+Table~\ref{tab:zerobias} shows that this is exact (fp16 perplexity is unchanged) and lowers $\rho_K$ from 0.80--0.96 to 0.54--0.61, which cuts the damage of naive 4-bit per-token keys by $1.8$--$3.2\times$ without calibration data on Pythia-70M, 160M and 410M. On Pythia-2.8B, where the bias is a minor part of the offset, it lowers $\rho_K$ only from 0.82 to 0.76 and the naive 4-bit damage from $1.48\times$ to $1.34\times$.
 It does not replace centering: the input-mean part of the offset and the rotated part of the bias remain, and centred per-token keys are unaffected by the edit.
 For training, the implication is simpler: the non-rotary part of a key bias is a parameter with no function, and dropping it removes the bias route to the offset.
 

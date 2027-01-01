@@ -41,7 +41,7 @@ per-token quantizer spends its whole range on it.
   over (95% of the mean in Pythia-70M, 64% in 410M; only 14% in 2.8B, where the input mean still dominates). That bias sits almost entirely (99.7–99.9% of its energy) in the 75% of channels
   RoPE does not rotate, where the softmax cancels it and its exact gradient is zero; Adam still moves it by 28–42% of
   the largest distance it can move any coordinate. Zeroing the non-rotary key bias leaves the model unchanged and cuts
-  naive 4-bit per-token damage 1.8–3.2× on Pythia-70M/160M/410M with no data (`src/zero_bias.py`).
+  naive 4-bit per-token damage 1.8–3.2× on Pythia-70M/160M/410M with no data; on 2.8B only 1.48× → 1.34× (`src/zero_bias.py`).
 - Centering recovers about ½·log₂(1/(1−ρ_K)) bits (PRO-KV's 1/(1−ρ) error reduction in bit units); measured on 168 layers, r = 0.88.
 - Subtracting a calibrated key mean is exact and free. On high-offset Pythia models, smoothing and
   Hadamard rotation *hurt* uncentered keys; after centering they help. With center + smooth + rotate,
