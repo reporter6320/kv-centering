@@ -260,7 +260,10 @@ def figure():
     })
     with open(OUT) as f:
         rows = [json.loads(line) for line in f]
-    fig, axes = plt.subplots(2, 2, figsize=(7.0, 4.2), sharex=True)
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.3),
+                             gridspec_kw={"width_ratios": [1, 1, 0.8]})
+    for ax in axes[:, :2].flat:
+        ax.sharex(axes[0, 0])
     for r_i, name in enumerate(DYN):
         rs = [r for r in rows if r["model"] == name and r["step"] is not None]
         steps = sorted({r["step"] for r in rs})
@@ -282,7 +285,7 @@ def figure():
             ax.fill_between(x, lo, hi, color=col, alpha=0.12, lw=0)
         ax.axhline(0, color=INK2, lw=0.8)
         ax.set_ylabel(r"share of $\|\mu\|^2$")
-        ax.set_title(f"({'ac'[r_i]}) {short}: where the key mean comes from", loc="left", fontsize=8)
+        ax.set_title(f"({'ac'[r_i]}) {short}: sources of $\\mu$", loc="left", fontsize=8)
         ax = axes[r_i, 1]
         for k, col, mk in zip(TOPK, (C1, C2, C3), "os^"):
             mean, lo, hi = band(f"ex_top{k}")
@@ -290,12 +293,13 @@ def figure():
             ax.fill_between(x, lo, hi, color=col, alpha=0.12, lw=0)
         ax.set_ylim(0, 1.02)
         ax.set_ylabel(r"share of $\|\mathbb{E}[x]\|^2$")
-        ax.set_title(f"({'bd'[r_i]}) {short}: top-$k$ residual dims of $\\mathbb{{E}}[x]$",
+        ax.set_title(f"({'bd'[r_i]}) {short}: top-$k$ dims of $\\mathbb{{E}}[x]$",
                      loc="left", fontsize=8)
-    for ax in axes.flat:
+    for ax in axes[:, :2].flat:
         ax.set_xscale("log")
-    for ax in axes[1]:
+    for ax in axes[1, :2]:
         ax.set_xlabel("training step (step 0 plotted at 1)")
+    _bias_location_panels(axes[0, 2], axes[1, 2], (C1, C2, INK2))
     axes[0, 0].legend(fontsize=6.5, loc="best")
     axes[0, 1].legend(fontsize=6.5, loc="best")
     fig.text(0.01, -0.01, "Lines: mean over layers; bands: min to max over layers.", fontsize=6.5,
@@ -303,7 +307,61 @@ def figure():
     fig.tight_layout(h_pad=1.0, w_pad=1.2)
     os.makedirs(FIG, exist_ok=True)
     fig.savefig(os.path.join(FIG, "mechanism.png"), dpi=200)
+    fig.savefig(os.path.join(FIG, "mechanism.pdf"))
     plt.close(fig)
+
+
+def adam_bound(steps, lr=1e-3, total=143000, warmup=0.01, min_ratio=0.1):
+    """Sum of the learning rate up to each step (Pythia schedule): the largest
+    distance Adam can move one coordinate, since |update| <= lr per step."""
+    import math
+    w = int(total * warmup)
+    out, acc, s_i = [], 0.0, 0
+    for t in range(1, max(steps) + 1):
+        if t <= w:
+            acc += lr * t / w
+        else:
+            prog = (t - w) / (total - w)
+            acc += lr * (min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * prog)))
+        while s_i < len(steps) and steps[s_i] == t:
+            out.append(acc)
+            s_i += 1
+    return out
+
+
+def _bias_location_panels(ax_t, ax_b, cols):
+    path = os.path.join(os.path.dirname(OUT), "bias_location.jsonl")
+    if not os.path.exists(path):
+        return
+    with open(path) as f:
+        rows = [json.loads(line) for line in f]
+    c_rot, c_non, c_ref = cols
+    dyn = sorted((r for r in rows if r["model"].endswith("pythia-70m") and r["step"] > 0),
+                 key=lambda r: r["step"])
+    st = [r["step"] for r in dyn]
+    ax_t.plot(st, [r["rms_nonrot"] for r in dyn], color=c_non, marker="s", label="non-rotary")
+    ax_t.plot(st, [r["rms_rot"] for r in dyn], color=c_rot, marker="o", label="rotary")
+    ax_t.plot(st, adam_bound(st), color=c_ref, ls="--", lw=1.0, label=r"$\sum_t \eta_t$ (Adam max)")
+    ax_t.set_xscale("log")
+    ax_t.set_yscale("log")
+    ax_t.set_xlabel("training step")
+    ax_t.set_ylabel("key-bias RMS")
+    ax_t.set_title("(e) Pythia-70m key bias", loc="left", fontsize=8)
+    ax_t.legend(fontsize=6, loc="lower right")
+    fin = [r for r in rows if r["rev"] == "main"]
+    fin.sort(key=lambda r: ["70m", "160m", "410m", "1b", "2.8b"].index(r["model"].split("-")[-1]))
+    names = [r["model"].split("-")[-1].upper().replace("M", "M") for r in fin]
+    ax_b.bar(range(len(fin)), [r["energy_share_rot"] for r in fin], color=c_rot, width=0.6)
+    for i, r in enumerate(fin):
+        v = r["energy_share_rot"]
+        ax_b.text(i, v + 0.015, f"{v:.3f}" if v < 0.1 else f"{v:.2f}", ha="center", fontsize=5.5)
+    ax_b.axhline(0.25, color=c_ref, ls="--", lw=1.0)
+    ax_b.text(-0.4, 0.27, "25% of channels", fontsize=6, color=c_ref, ha="left")
+    ax_b.set_xticks(range(len(fin)), names, fontsize=6.5)
+    ax_b.set_ylim(0, 0.6)
+    ax_b.set_ylabel("rotary share of bias energy")
+    ax_b.set_xlabel("Pythia, final checkpoint")
+    ax_b.set_title("(f) where the bias sits", loc="left", fontsize=8)
 
 
 # --------------------------------------------------------------------------- #

@@ -1,0 +1,14 @@
+{"model": "EleutherAI/pythia-70m", "rev": "main", "step": 143000, "n_layers": 6, "rot_channels": 16, "rms_rot": 2.90813946723938, "rms_nonrot": 32.873451232910156, "energy_share_rot": 0.002601879272731643}
+{"model": "EleutherAI/pythia-160m", "rev": "main", "step": 143000, "n_layers": 12, "rot_channels": 16, "rms_rot": 1.0503089427947998, "rms_nonrot": 19.925350189208984, "energy_share_rot": 0.0009253349191246267}
+{"model": "EleutherAI/pythia-410m", "rev": "main", "step": 143000, "n_layers": 24, "rot_channels": 16, "rms_rot": 0.5209843516349792, "rms_nonrot": 7.1107940673828125, "energy_share_rot": 0.001786139990404501}
+{"model": "EleutherAI/pythia-1b", "rev": "main", "step": 143000, "n_layers": 16, "rot_channels": 64, "rms_rot": 0.37754693627357483, "rms_nonrot": 0.20162111520767212, "energy_share_rot": 0.5389203565778455}
+{"model": "EleutherAI/pythia-2.8b", "rev": "main", "step": 143000, "n_layers": 32, "rot_channels": 20, "rms_rot": 0.25857698917388916, "rms_nonrot": 3.674147129058838, "energy_share_rot": 0.0016482723653560261}
+{"model": "EleutherAI/pythia-70m", "rev": "step0", "step": 0, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.0, "rms_nonrot": 0.0, "energy_share_rot": null}
+{"model": "EleutherAI/pythia-70m", "rev": "step512", "step": 512, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.04288239777088165, "rms_nonrot": 0.028467385098338127, "energy_share_rot": 0.43064809444329494}
+{"model": "EleutherAI/pythia-70m", "rev": "step1000", "step": 1000, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.11662943661212921, "rms_nonrot": 0.12970267236232758, "energy_share_rot": 0.21230310333578517}
+{"model": "EleutherAI/pythia-70m", "rev": "step2000", "step": 2000, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.29273784160614014, "rms_nonrot": 0.483407199382782, "energy_share_rot": 0.10892430433324754}
+{"model": "EleutherAI/pythia-70m", "rev": "step4000", "step": 4000, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.4915165603160858, "rms_nonrot": 0.9987117648124695, "energy_share_rot": 0.0747058342289151}
+{"model": "EleutherAI/pythia-70m", "rev": "step8000", "step": 8000, "n_layers": 6, "rot_channels": 16, "rms_rot": 0.712346076965332, "rms_nonrot": 2.0104570388793945, "energy_share_rot": 0.04016677281080899}
+{"model": "EleutherAI/pythia-70m", "rev": "step16000", "step": 16000, "n_layers": 6, "rot_channels": 16, "rms_rot": 1.0606383085250854, "rms_nonrot": 4.3211669921875, "energy_share_rot": 0.019686841960065107}
+{"model": "EleutherAI/pythia-70m", "rev": "step33000", "step": 33000, "n_layers": 6, "rot_channels": 16, "rms_rot": 1.7038052082061768, "rms_nonrot": 11.17115592956543, "energy_share_rot": 0.007694278804538177}
+{"model": "EleutherAI/pythia-70m", "rev": "step66000", "step": 66000, "n_layers": 6, "rot_channels": 16, "rms_rot": 2.4485251903533936, "rms_nonrot": 23.844030380249023, "energy_share_rot": 0.003502714142087092}
