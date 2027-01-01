@@ -1,9 +1,10 @@
 # Fdb version 4
-["pdflatex"] 1798746928.88017 "talk.tex" "talk.pdf" "talk" 1798746929.69066 0
+["pdflatex"] 1798816560.3893 "talk.tex" "talk.pdf" "talk" 1798816561.60327 0
   "../paper/figures/bits.pdf" 1798746843.62362 41465 36fe47a69a0ad5ea4626fb4be0e6eea3 ""
   "../paper/figures/dose.pdf" 1798746843.62417 36270 4f3acc693b9335f6c152d093c5ed542e ""
   "../paper/figures/dynamics.pdf" 1798746843.62327 35223 b95581f24aefd1f11997c6a74dcc5ef9 ""
   "../paper/figures/long.pdf" 1798746843.62382 20158 b9b022cd678ff814358c54ccb7c26464 ""
+  "../paper/figures/mechanism.pdf" 1798815417.58111 44149 c106826dfb5740ad5e12cc0890f2fde6 ""
   "../paper/figures/olmo.pdf" 1798746843.62435 48096 ea2d2689c5df3a517393b1313627b04a ""
   "../paper/figures/roofline.pdf" 1798746843.62212 19955 aa13cc7de584677d6c191b46e171deea ""
   "../paper/figures/teaser.pdf" 1798746843.6227 85863 9eca3323b2ee737095c8efa92aa879dc ""
@@ -218,10 +219,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1796979264.30743 165012 f177baa1c39a3ebd62c3096a43521a0d ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796979294 6831049 4be4c0f2a9bf080aad438643fb853426 ""
-  "talk.aux" 1798746929.59158 2109 2979b9e8e4fa267a2557952810574c09 "pdflatex"
-  "talk.nav" 1798746929.595 1388 37fb167c90003b6656a249083ce3750a "pdflatex"
-  "talk.out" 1798746929.39158 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "talk.tex" 1798746927.20309 7888 1741db26cf3716a5c3fdf8d8692ab80b ""
+  "talk.aux" 1798816561.48351 2238 7911b1fc8942b3235b7bf7b39729ade3 "pdflatex"
+  "talk.nav" 1798816561.48351 1481 4dff29d63ced408af8d13a7957e2a731 "pdflatex"
+  "talk.out" 1798816561.11951 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "talk.tex" 1798816560.20054 8412 c4fc2877e21b2f86a931ab980cbb2dce ""
   (generated)
   "talk.aux"
   "talk.log"

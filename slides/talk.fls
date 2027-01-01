@@ -469,6 +469,12 @@ INPUT ../paper/figures/olmo.pdf
 INPUT ../paper/figures/olmo.pdf
 INPUT ../paper/figures/olmo.pdf
 INPUT ../paper/figures/olmo.pdf
+INPUT ../paper/figures/mechanism.pdf
+INPUT ../paper/figures/mechanism.pdf
+INPUT ../paper/figures/mechanism.pdf
+INPUT ../paper/figures/mechanism.pdf
+INPUT /usr/share/texlive/texmf-dist/fonts/vf/adobe/times/zptmcm7y.vf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/rsfs/rsfs10.tfm
 INPUT ../paper/figures/long.pdf
 INPUT ../paper/figures/long.pdf
 INPUT ../paper/figures/long.pdf
