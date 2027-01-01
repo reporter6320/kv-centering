@@ -1,0 +1,22 @@
+{
+ "Qwen/Qwen2.5-0.5B": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 1.0,
+  "head_dim": 64,
+  "num_kv_heads": 2,
+  "num_heads": 14,
+  "num_layers": 24,
+  "rope_theta": 1000000.0,
+  "rope_type": "default",
+  "model_type": "qwen2",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.5385319955851176,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ }
+}

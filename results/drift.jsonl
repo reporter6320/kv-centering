@@ -1,0 +1,2 @@
+{"setting": "adam-fp32", "step": 0, "bias_rms_rot": 0.0, "bias_rms_nonrot": 0.0}
+{"setting": "adam-fp32", "step": 250, "bias_rms_rot": 0.10917471424813728, "bias_rms_nonrot": 6.0569073262669974e-05, "loss": 6.386252403259277}

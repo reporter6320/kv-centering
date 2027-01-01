@@ -1,0 +1,4 @@
+{"model": "Qwen/Qwen2.5-0.5B", "rev": "main", "cfg": "fp", "ppl": 15.985744733905696, "sec": 141.96685028076172}
+{"model": "Qwen/Qwen2.5-0.5B", "rev": "main", "cfg": "K-tok4", "ppl": 225.55119244519113, "sec": 50.30198645591736}
+{"model": "Qwen/Qwen2.5-0.5B", "rev": "main", "cfg": "K-tok4+ctr", "ppl": 27.632413734393918, "sec": 105.52153253555298}
+{"model": "Qwen/Qwen2.5-0.5B", "rev": "main", "cfg": "K-ch4", "ppl": 16.11682583492725, "sec": 419.25513458251953}
