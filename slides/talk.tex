@@ -125,6 +125,14 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{The limit: ten more architectures}
+  \centering\scriptsize\input{../paper/tab_survey}
+  \begin{itemize}\small
+    \item Same $\rho_K$ (0.50--0.67), damage $1.02\times$ to $608\times$: Qwen2.5 and Qwen3 break, Phi, StableLM, Llama-style do not.
+    \item $\rho_K$ tracks damage over training and scale, not between architectures (survey Spearman 0.33; max/median 0.92).
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Where it comes from: a bias the softmax cancels}
   \centering\includegraphics[height=0.56\textheight]{mechanism.pdf}
   \begin{itemize}\small

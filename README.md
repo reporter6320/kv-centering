@@ -31,6 +31,11 @@ per-token quantizer spends its whole range on it.
 - In OLMo-1B and OLMo-2-1B (public checkpoints up to 3–4T tokens), ρ_K instead levels off at 0.37–0.43 and
   4-bit per-token keys stay within 1.4% of fp16 throughout: a large offset is not universal. 2-bit damage
   still grows late in training with ρ_K flat.
+- **Architecture survey (10 models, 0.5–3B): the limit of ρ_K.** All have ρ_K 0.50–0.67, yet naive 4-bit damage
+  spans 1.02× to 608×. It follows architecture: Qwen2.5 (QKV bias, full RoPE) and Qwen3 (QK-norm) break; Phi-1.5/2,
+  StableLM-2 (bias, partial RoPE), SmolLM2-1.7B and TinyLlama don't. Within the survey ρ_K barely ranks the damage
+  (Spearman 0.33) and the max/median ratio ranks it well (0.92); pooled over 81 points ρ_K still gives 0.89.
+  Per-channel 4-bit keys stay within 1% of fp16 on all ten; centred 2-bit per-token keys break Qwen3 (586–1147×).
 - **Where the offset comes from.** Before RoPE the key mean is W_K·E[x] + b_K. Early in Pythia training it is all
   input mean (concentrated in a few massive residual dimensions); later a learned key bias takes over (95% of the
   mean in Pythia-70M, 64% in 410M). That bias sits almost entirely (99.7–99.9% of its energy) in the 75% of channels

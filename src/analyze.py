@@ -348,6 +348,77 @@ def table_general(Cp, Cs):
 
 
 # --------------------------------------------------------------------------- #
+SURVEY_ORDER = ["Qwen/Qwen2.5-0.5B", "Qwen/Qwen2.5-1.5B", "Qwen/Qwen2.5-3B", "Qwen/Qwen3-0.6B",
+                "Qwen/Qwen3-1.7B", "microsoft/phi-1_5", "microsoft/phi-2",
+                "stabilityai/stablelm-2-1_6b", "HuggingFaceTB/SmolLM2-1.7B",
+                "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T"]
+SURVEY_NAME = {"TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": "TinyLlama-1.1B",
+               "stabilityai/stablelm-2-1_6b": "StableLM-2-1.6B", "microsoft/phi-1_5": "Phi-1.5",
+               "microsoft/phi-2": "Phi-2"}
+
+
+def survey(allp):
+    """Architecture survey (plan S): table, within-survey and pooled rank correlations."""
+    Sp, Ss = load("S_ppl.jsonl"), load("S_stats.jsonl")
+    fa = os.path.join(RES, "S_arch.json")
+    if not Sp or not os.path.exists(fa):
+        return
+    arch = json.load(open(fa))
+    t = defaultdict(dict)
+    for q in Sp:
+        t[q["model"]][q["cfg"]] = q["ppl"]
+    st = {q["model"]: q["layers"] for q in Ss}
+    models = [m for m in SURVEY_ORDER if m in st and "K-tok4" in t[m]]
+
+    def ranks(v):
+        o = sorted(range(len(v)), key=lambda i: v[i])
+        rk = [0] * len(v)
+        for j, i in enumerate(o):
+            rk[i] = j
+        return rk
+
+    def spear(xs, ys):
+        a, b = ranks(xs), ranks(ys)
+        m = len(xs)
+        return 1 - 6 * sum((i - j) ** 2 for i, j in zip(a, b)) / (m * (m * m - 1))
+
+    rho = {m: layer_mean(st[m], "k_meanfrac") for m in models}
+    ratio = {m: layer_mean(st[m], "k_ratio") for m in models}
+    dmg = {m: t[m]["K-tok4"] / t[m]["fp"] for m in models}
+    lines = []
+    for m in models:
+        a = arch[m]
+        name = SURVEY_NAME.get(m, m.split("/")[-1])
+        r = lambda c: t[m].get(c, float("nan")) / t[m]["fp"]
+        lines.append(f"{name} & {'yes' if a['qkv_bias'] else 'no'} & {'yes' if a['qk_norm'] else 'no'} & "
+                     f"{a['rotary_fraction']:.2f} & {rho[m]:.2f} & {ratio[m]:.1f} & {t[m]['fp']:.2f} & "
+                     f"{fmt_ratio(r('K-tok4'))} & {fmt_ratio(r('K-tok4+ctr'))} & {fmt_ratio(r('K-ch4'))} & "
+                     f"{fmt_ratio(r('K-tok2+ctr'))} & {fmt_ratio(r('K-ch2'))} \\\\")
+    tex = ("\\begin{tabular}{lccrrrrrrrrr}\n\\toprule\n"
+           "& key & QK & rot. & & max/ & & \\multicolumn{3}{c}{4 bit} & \\multicolumn{2}{c}{2 bit} \\\\\n"
+           "\\cmidrule(lr){8-10}\\cmidrule(lr){11-12}\n"
+           "Model & bias & norm & frac. & $\\rho_K$ & med. & fp16 & naive & ctr. & ch. & ctr. & ch. \\\\\n"
+           "\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+    open(os.path.join(PAP, "tab_survey.tex"), "w").write(tex)
+    # pooled with the earlier points (Qwen2.5-0.5B is already among them)
+    new = [(rho[m], dmg[m]) for m in models if m != "Qwen/Qwen2.5-0.5B"]
+    pooled = list(allp) + new
+    out = {"n": len(models), "spearman_rho": spear([rho[m] for m in models], [dmg[m] for m in models]),
+           "spearman_ratio": spear([ratio[m] for m in models], [dmg[m] for m in models]),
+           "rho_min": min(rho.values()), "rho_max": max(rho.values()),
+           "dmg_min": min(dmg.values()), "dmg_max": max(dmg.values()),
+           "n_pooled": len(pooled), "spearman_pooled": spear([x for x, _ in pooled], [y for _, y in pooled])}
+    print("survey:", out)
+    json.dump(out, open(os.path.join(RES, "survey.json"), "w"), indent=1)
+
+
+def fmt_ratio(v):
+    if v != v:
+        return "--"
+    return f"{v:.0f}" if v >= 100 else (f"{v:.1f}" if v >= 10 else f"{v:.2f}")
+
+
+# --------------------------------------------------------------------------- #
 def fmt(v, base=None, best=False):
     if v is None:
         return "--"
@@ -765,6 +836,16 @@ def macros(A, As, B, Bs, Cp, Cs):
         M["DOSENOLMO"] = str(o["n_olmo"])
         M["OLMORHOMAX"] = f"{o['rho_max_olmo']:.2f}"
         M["OLMODMGMAX"] = f"{100 * (o['ratio_max_olmo'] - 1):.1f}\\%"
+    fs = os.path.join(RES, "survey.json")
+    if os.path.exists(fs):
+        o = json.load(open(fs))
+        M["SURVN"] = str(o["n"])
+        M["SURVSPRHO"] = f"{o['spearman_rho']:.2f}"
+        M["SURVSPRATIO"] = f"{o['spearman_ratio']:.2f}"
+        M["SURVRHO"] = f"{o['rho_min']:.2f}--{o['rho_max']:.2f}"
+        M["SURVDMG"] = f"{o['dmg_min']:.2f}$\\times$ to {o['dmg_max']:.0f}$\\times$"
+        M["DOSESPSURV"] = f"{o['spearman_pooled']:.2f}"
+        M["DOSENSURV"] = str(o["n_pooled"])
     rows = load("bits.jsonl")
     if rows:
         xs = [r["pred_bits"] for r in rows]
@@ -870,6 +951,7 @@ if __name__ == "__main__":
                        "spearman_all": spear(allp), "rho_max_olmo": max(x for x, _ in op),
                        "ratio_max_olmo": max(y for _, y in op)},
                       open(os.path.join(RES, "olmo_dose.json"), "w"), indent=1)
+        survey(allp)
     fig_layers(As)
     fig_roofline()
     if A:

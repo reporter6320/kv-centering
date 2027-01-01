@@ -10,7 +10,7 @@ Rotary channels with low frequencies rotate so slowly that over a few hundred to
 Why the input mean itself becomes large is a separate question; one hypothesis, consistent with \cite{bondarenko2023quantizable}, is that a shared key component gives heads a cheap way to produce a query-dependent but token-independent logit offset, which interacts with the attention sink~\cite{xiao2024streamingllm}.
 
 \paragraph{Practical recommendations.}
-(1) Before choosing a KV format, measure $\rho_K$: it takes one forward pass and Eq.~\ref{eq:bits} tells you how many bits a per-token key quantizer is losing.
+(1) Before choosing a KV format, measure $\rho_K$: it takes one forward pass and Eq.~\ref{eq:bits} tells you how many bits a per-token key quantizer is losing. Across architectures, test the perplexity cost directly: similar $\rho_K$ can cost $1.02\times$ or $600\times$.
 (2) Always center keys before per-token quantization, smoothing or rotation; it is exact, free and can be folded into the key bias for non-rotary channels. In models with a key bias and partial RoPE, zeroing the non-rotary part of the bias is an exact, data-free first step (Table~\ref{tab:zerobias}). With RoPE, remove the offset before RoPE~\cite{luo2026carrierkv,mohamed2026prokv}: at 3 bits and below it is what makes per-token keys competitive with per-channel ones on several models, though not all.
 (3) Test quantization recipes on fully trained checkpoints; the failure grows with training.
 
@@ -19,11 +19,12 @@ This is a small-scale study.
 The largest model is 2.8B parameters, evaluation is mainly perplexity on WikiText-2 with 512- and 2048-token windows, our only downstream task is LAMBADA (5153 passages; paired tests resolve differences of about one point), and contexts beyond 2048 tokens are tested only on SmolLM2 and Qwen2.5, up to 8192 tokens. Position-aware centering assumes RoPE and a pre-RoPE offset that is the same at every position; models with other position encodings may need a different treatment. We estimate offsets offline, whereas CarrierKV and PRO-KV estimate them per prompt, and we have not measured the cost in a real kernel, which CarrierKV (in hardware) and PRO-KV (in vLLM) do.
 Quantization is simulated (fake-quantized in fp32), so we report no measured kernel speedups; the throughput numbers come from an analytical model with datasheet constants and should be read as upper bounds.
 Calibration is cheap and robust in our tests (\S\ref{sec:calib}), but we test only two calibration domains.
+The offset share predicts damage over training and across a wide range of $\rho_K$, but not between architectures with similar $\rho_K$ (Table~\ref{tab:survey}); a predictor that also captures how sensitive a model's attention is to key error is left for future work.
 Finally, our training-dynamics evidence comes from one training run per model: five Pythia sizes and two OLMo models. The large offset appears in four of the Pythia runs and in neither OLMo run, and we cannot tell from these runs which difference in architecture, data or optimization decides whether it forms.
 
 \section{Conclusion}
 In trained Pythia models, most of the key cache is a constant offset that attention ignores but per-token quantizers do not, and that offset is learned late in training, largely as a key bias in the channels where the softmax cancels it.
-How large that offset is, measured by the offset share $\rho_K$, predicts when per-token key quantization fails, how many bits are lost ($\tfrac12\log_2\frac{1}{1-\rho_K}$), and how the failure grows during training.
+How large that offset is, measured by the offset share $\rho_K$, predicts when per-token key quantization fails over training and model scale (though not between architectures with similar offsets), how many bits are lost ($\tfrac12\log_2\frac{1}{1-\rho_K}$), and how the failure grows during training.
 Removing it, as SageAttention, CarrierKV and PRO-KV do, is exact and free, and it is the step that makes smoothing and rotation useful rather than harmful.
 The resulting per-token cache gets close to per-channel quality at 4 bits while keeping the simplest possible format.
 Removing the offset before RoPE extends this to long context, and at 2 bits it brings per-token keys level with or ahead of per-channel keys on several models. Where per-channel quantization still wins (the small Pythia models, and 2 bits at long context), what remains is unequal, token-varying channel variance.

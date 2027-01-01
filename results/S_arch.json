@@ -18,5 +18,185 @@
    "fp_matches_sdpa": true,
    "quant_changes_logits": true
   }
+ },
+ "Qwen/Qwen2.5-1.5B": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 1.0,
+  "head_dim": 128,
+  "num_kv_heads": 2,
+  "num_heads": 12,
+  "num_layers": 28,
+  "rope_theta": 1000000.0,
+  "rope_type": "default",
+  "model_type": "qwen2",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.436018274298829,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "Qwen/Qwen2.5-3B": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 1.0,
+  "head_dim": 128,
+  "num_kv_heads": 2,
+  "num_heads": 16,
+  "num_layers": 36,
+  "rope_theta": 1000000.0,
+  "rope_type": "default",
+  "model_type": "qwen2",
+  "dtype": "bfloat16",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.5912204758851958,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "Qwen/Qwen3-0.6B": {
+  "qkv_bias": false,
+  "qk_norm": true,
+  "rotary_fraction": 1.0,
+  "head_dim": 128,
+  "num_kv_heads": 8,
+  "num_heads": 16,
+  "num_layers": 28,
+  "rope_theta": 1000000,
+  "rope_type": "default",
+  "model_type": "qwen3",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.6366604882037397,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "Qwen/Qwen3-1.7B": {
+  "qkv_bias": false,
+  "qk_norm": true,
+  "rotary_fraction": 1.0,
+  "head_dim": 128,
+  "num_kv_heads": 8,
+  "num_heads": 16,
+  "num_layers": 28,
+  "rope_theta": 1000000,
+  "rope_type": "default",
+  "model_type": "qwen3",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.7242639521177598,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "HuggingFaceTB/SmolLM2-1.7B": {
+  "qkv_bias": false,
+  "qk_norm": false,
+  "rotary_fraction": 1.0,
+  "head_dim": 64,
+  "num_kv_heads": 32,
+  "num_heads": 32,
+  "num_layers": 24,
+  "rope_theta": 130000,
+  "rope_type": "default",
+  "model_type": "llama",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.6016252316906463,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": {
+  "qkv_bias": false,
+  "qk_norm": false,
+  "rotary_fraction": 1.0,
+  "head_dim": 64,
+  "num_kv_heads": 4,
+  "num_heads": 32,
+  "num_layers": 22,
+  "rope_theta": 10000.0,
+  "rope_type": "default",
+  "model_type": "llama",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.6863501555197709,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "stabilityai/stablelm-2-1_6b": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 0.25,
+  "head_dim": 64,
+  "num_kv_heads": 32,
+  "num_heads": 32,
+  "num_layers": 24,
+  "rope_theta": 10000,
+  "rope_type": "default",
+  "model_type": "stablelm",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.870569172389572,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "microsoft/phi-1_5": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 0.5,
+  "head_dim": 64,
+  "num_kv_heads": 32,
+  "num_heads": 32,
+  "num_layers": 24,
+  "rope_theta": 10000.0,
+  "rope_type": "default",
+  "model_type": "phi",
+  "dtype": "float32",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.7138707054442632,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
+ },
+ "microsoft/phi-2": {
+  "qkv_bias": true,
+  "qk_norm": false,
+  "rotary_fraction": 0.4,
+  "head_dim": 80,
+  "num_kv_heads": 32,
+  "num_heads": 32,
+  "num_layers": 32,
+  "rope_theta": 10000.0,
+  "rope_type": "default",
+  "model_type": "phi",
+  "dtype": "bfloat16",
+  "hook_check": {
+   "fires_per_layer": true,
+   "rope_rel_err": 0.0,
+   "rotated_vs_prerope": 1.6260455475661943,
+   "fp_matches_sdpa": true,
+   "quant_changes_logits": true
+  }
  }
 }

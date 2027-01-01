@@ -140,7 +140,7 @@ At every Pythia-70M checkpoint from step 512 to the end, the RMS of the non-rota
 A random walk would cover a vanishing fraction of that distance; a steady 30--40\% requires a gradient whose sign stays consistent over many steps.
 To test this we compute the gradient of the language-model loss at step 33k on twelve batches and compare it with the change of the bias from step 33k to step 66k.
 In fp32 the non-rotary gradient is $6\times10^{-10}$ in RMS, six orders of magnitude below the rotary one ($4\times10^{-4}$), as shift invariance predicts, yet its mean points along the subsequent drift (cosine 0.34; the sign agrees on 63\% of the coordinates that moved most, against 50\% by chance), while the rotary gradient, which carries real signal and noise, shows no such alignment with a single later displacement.
-\FPSIXTEENTEXT{}
+In bf16 the non-rotary gradient is larger ($3\times10^{-6}$) but dominated by rounding noise, and twelve batches show no alignment (cosine $-0.01$); we could not run fp16, the precision Pythia was trained in, at useful speed on our CPU.
 A toy GPT-NeoX trained on WikiText-2 (\texttt{src/bias\_drift.py}) does not reproduce the effect at Pythia's scale: with Adam in bf16 the non-rotary bias grows like a random walk, to 2\% of $\sum_t\eta_t$ after 3k steps, and in fp32 ten times less.
 We therefore read the growth as an optimizer-driven drift along a direction the loss does not constrain, consistent with a small residual gradient that floating-point arithmetic leaves behind; we have not identified what keeps that residual consistent in Pythia, and leave the cause open.
 
@@ -199,6 +199,26 @@ The Qwen result is a caution about summarizing $\rho_K$ by its mean over layers:
   \label{tab:general}
   \IfFileExists{tab_general.tex}{\input{tab_general}}{(pending)}
 \end{table}
+
+\paragraph{An architecture survey.}
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{\textbf{Architecture survey.} Ten models of 0.5--3B parameters with and without a QKV bias, with and without QK normalization, and with full or partial RoPE (rot.\ frac.: fraction of each head's channels that RoPE rotates). $\rho_K$ and the max/median channel ratio are means over layers; perplexities are relative to fp16 (WikiText-2, 512-token windows; Qwen2.5-3B and Phi-2 run in bf16). ctr.: constant post-RoPE centering; ch.: per-channel. Every model has a moderate offset, yet naive 4-bit damage spans nearly three orders of magnitude.}
+  \label{tab:survey}
+  \input{tab_survey}
+\end{table}
+To see how far $\rho_K$ carries across architectures, we run ten more models (Table~\ref{tab:survey}).
+The result limits the diagnosis.
+All ten have a moderate offset ($\rho_K$ \SURVRHO{} on average over layers), but naive 4-bit per-token damage ranges from \SURVDMG{} the fp16 perplexity, and within the survey $\rho_K$ barely ranks it (Spearman \SURVSPRHO{} over \SURVN{} models), while the max/median channel ratio, which fails over Pythia training, ranks it well (\SURVSPRATIO).
+Pooled with the earlier points, $\rho_K$ still predicts the damage (Spearman \DOSESPSURV{} over \DOSENSURV{} models and checkpoints), because those span $\rho_K$ from 0.1 to 0.96; but in the band where most of these models sit, the mean offset share does not separate a harmless cache from a broken one.
+The damage follows architecture more than $\rho_K$.
+The fragile models are the Qwen2.5 models (QKV bias, full RoPE; $5$--$608\times$) and the Qwen3 models (QK normalization, no bias; $58$--$89\times$).
+The robust ones are the models with a QKV bias and partial RoPE (Phi-1.5, Phi-2, StableLM-2; at most $1.24\times$) and the Llama-style models without a bias (SmolLM2-1.7B, TinyLlama; at most $1.06\times$).
+Centering brings Qwen2.5-1.5B and 3B to within 2\% of fp16 at 4 bits but leaves Qwen3-0.6B at $3.9\times$, and at 2 bits centred per-token keys break both Qwen3 models ($586$--$1147\times$) while per-channel keys cost $1.2$--$1.4\times$.
+Per-channel 4-bit keys stay within 1\% of fp16 on all ten models.
+Our reading is that $\rho_K$ measures how much a per-token quantizer loses in precision (Eq.~\ref{eq:bits}), which is what changes over one model's training, whereas how much perplexity that loss costs depends on how sensitive the model's attention is to key error, which differs between architectures and is better reflected by extreme channels and layers.
 
 \subsection{How much calibration does centering need?}
 \label{sec:calib}
