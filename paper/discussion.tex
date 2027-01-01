@@ -3,7 +3,7 @@
 
 \paragraph{Where does the offset come from?}
 Section~\ref{sec:mechanism} gives a partial answer.
-In Pythia the offset starts as $W_K$ applied to the input mean, which concentrates in a few massive residual dimensions~\cite{sun2024massive,kovaleva2021bertbusters}, and is then overtaken by a learned key bias that sits in the channels RoPE does not rotate, where it has no effect on the output.
+In Pythia the offset starts as $W_K$ applied to the input mean, which concentrates in a few massive residual dimensions~\cite{sun2024massive,kovaleva2021bertbusters}, and, in the three smallest Pythia sizes, is then overtaken by a learned key bias that sits in the channels RoPE does not rotate, where it has no effect on the output; in Pythia-2.8B the input mean still dominates.
 Models without a key bias (SmolLM2) still develop an offset through the input mean alone, so removing the bias is not a complete cure, and we do not know why Adam's drift along the unconstrained bias direction is so consistent in Pythia.
 For the 75\% of Pythia channels without rotary embedding, the offset stays constant after RoPE.
 Rotary channels with low frequencies rotate so slowly that over a few hundred tokens they behave almost like constants too, which is why a single post-RoPE mean works at 4 bits; the rest of the offset is rotated by RoPE, and position-aware centering (\S\ref{sec:pctr}), the correction of CarrierKV~\cite{luo2026carrierkv} and PRO-KV~\cite{mohamed2026prokv}, removes it exactly. Unlike KVQuant~\cite{hooper2024kvquant}, which caches pre-RoPE keys and must apply RoPE after dequantization, it keeps the cache post-RoPE and only adds back a position-dependent term.
@@ -23,7 +23,7 @@ The offset share predicts damage over training and across a wide range of $\rho_
 Finally, our training-dynamics evidence comes from one training run per model: five Pythia sizes and two OLMo models. The large offset appears in four of the Pythia runs and in neither OLMo run, and we cannot tell from these runs which difference in architecture, data or optimization decides whether it forms.
 
 \section{Conclusion}
-In trained Pythia models, most of the key cache is a constant offset that attention ignores but per-token quantizers do not, and that offset is learned late in training, largely as a key bias in the channels where the softmax cancels it.
+In trained Pythia models, most of the key cache is a constant offset that attention ignores but per-token quantizers do not, and that offset is learned late in training, in the smaller Pythia models largely as a key bias in the channels where the softmax cancels it.
 How large that offset is, measured by the offset share $\rho_K$, predicts when per-token key quantization fails over training and model scale (though not between architectures with similar offsets), how many bits are lost ($\tfrac12\log_2\frac{1}{1-\rho_K}$), and how the failure grows during training.
 Removing it, as SageAttention, CarrierKV and PRO-KV do, is exact and free, and it is the step that makes smoothing and rotation useful rather than harmful.
 The resulting per-token cache gets close to per-channel quality at 4 bits while keeping the simplest possible format.

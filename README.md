@@ -37,8 +37,8 @@ per-token quantizer spends its whole range on it.
   (Spearman 0.33) and the max/median ratio ranks it well (0.92); pooled over 81 points ρ_K still gives 0.89.
   Per-channel 4-bit keys stay within 1% of fp16 on all ten; centred 2-bit per-token keys break Qwen3 (586–1147×).
 - **Where the offset comes from.** Before RoPE the key mean is W_K·E[x] + b_K. Early in Pythia training it is all
-  input mean (concentrated in a few massive residual dimensions); later a learned key bias takes over (95% of the
-  mean in Pythia-70M, 64% in 410M). That bias sits almost entirely (99.7–99.9% of its energy) in the 75% of channels
+  input mean (concentrated in a few massive residual dimensions); later, in the three smallest sizes, a learned key bias takes
+  over (95% of the mean in Pythia-70M, 64% in 410M; only 14% in 2.8B, where the input mean still dominates). That bias sits almost entirely (99.7–99.9% of its energy) in the 75% of channels
   RoPE does not rotate, where the softmax cancels it and its exact gradient is zero; Adam still moves it by 28–42% of
   the largest distance it can move any coordinate. Zeroing the non-rotary key bias leaves the model unchanged and cuts
   naive 4-bit per-token damage 1.8–3.2× on Pythia-70M/160M/410M with no data (`src/zero_bias.py`).

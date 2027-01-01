@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1798832333.7888 "talk.tex" "talk.pdf" "talk" 1798832334.64817 0
+["pdflatex"] 1798833216.50431 "talk.tex" "talk.pdf" "talk" 1798833217.62637 0
   "../paper/figures/bits.pdf" 1798832272.03781 41465 c672424f33f2abc404c8275d87437554 ""
   "../paper/figures/dose.pdf" 1798832272.04208 36270 700a9159293a1359f0988357acb55dd8 ""
   "../paper/figures/dynamics.pdf" 1798832272.0342 35223 05a6e80139df1043e2b5aee05df2f78f ""
@@ -220,10 +220,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1796979264.30743 165012 f177baa1c39a3ebd62c3096a43521a0d ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796979294 6831049 4be4c0f2a9bf080aad438643fb853426 ""
-  "talk.aux" 1798832334.53989 2367 c22126b64ff4255b82db5e4159ffc53b "pdflatex"
-  "talk.nav" 1798832334.54568 1574 f5abf7444d939a8c2cd188b6df8c9c87 "pdflatex"
-  "talk.out" 1798832334.29189 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "talk.tex" 1798832332.72982 8824 b114578bf4f5688ac328c4798216084a ""
+  "talk.aux" 1798833217.43191 2367 c22126b64ff4255b82db5e4159ffc53b "pdflatex"
+  "talk.nav" 1798833217.43591 1574 f5abf7444d939a8c2cd188b6df8c9c87 "pdflatex"
+  "talk.out" 1798833217.17591 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "talk.tex" 1798832659.50179 8847 7b58cb62ee799b754f0c8bff6d744533 ""
   (generated)
   "talk.aux"
   "talk.log"

@@ -103,7 +103,7 @@ That ratio measures how unequal the channels are; per-token quantization is dama
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/mechanism.pdf}
-  \caption{\textbf{Where the key offset comes from.} (a, c) The pre-RoPE key mean of each layer, $\mu = W_K\,\mathbb{E}[\tilde x] + b_K$ (with $\tilde x$ the normalized layer input), split into the share of $\|\mu\|^2$ from the input mean, from the bias and from their cross term, over Pythia training. Early in training the offset is all input mean; by the end it is mostly bias. (b, d) Share of $\|\mathbb{E}[\tilde x]\|^2$ in its largest $k$ residual dimensions: the input mean concentrates in a few dimensions mid-training. (e) RMS of the Pythia-70M key bias in the rotary and non-rotary channels, against the largest distance Adam can move one coordinate ($\sum_t\eta_t$ under Pythia's learning-rate schedule). (f) Share of key-bias energy in the rotary channels at the end of training; the rotary channels are 25\% of all channels. Lines in (a--d): mean over layers; bands: minimum to maximum.}
+  \caption{\textbf{Where the key offset comes from.} (a, c) The pre-RoPE key mean of each layer, $\mu = W_K\,\mathbb{E}[\tilde x] + b_K$ (with $\tilde x$ the normalized layer input), split into the share of $\|\mu\|^2$ from the input mean, from the bias and from their cross term, over Pythia training. Early in training the offset is all input mean; by the end it is mostly bias in Pythia-70M and 410M (but not in Pythia-1B or 2.8B; see text). (b, d) Share of $\|\mathbb{E}[\tilde x]\|^2$ in its largest $k$ residual dimensions: the input mean concentrates in a few dimensions mid-training. (e) RMS of the Pythia-70M key bias in the rotary and non-rotary channels, against the largest distance Adam can move one coordinate ($\sum_t\eta_t$ under Pythia's learning-rate schedule). (f) Share of key-bias energy in the rotary channels at the end of training; the rotary channels are 25\% of all channels. Lines in (a--d): mean over layers; bands: minimum to maximum.}
   \label{fig:mechanism}
 \end{figure}
 
@@ -120,6 +120,8 @@ We split $\|\mu\|^2$ into the input-mean term, the bias term and their cross ter
 At initialization the bias is zero and the offset is all input mean.
 During training the bias takes over: in Pythia-70M its share of $\|\mu\|^2$ (mean over layers) is 0.03 at step 1k, 0.40 at step 8k and 0.95 at the end; in Pythia-410M it reaches 0.64, and in Pythia-160M 0.86.
 In Pythia-1B, whose offset stops growing, it is 0.04.
+In Pythia-2.8B, whose offset is as large as Pythia-410M's ($\rho_K=0.82$), it is only 0.14 at the end of training: there the offset is mostly input mean (0.60, with a cross term of 0.25), and the bias share peaks at 0.3--0.44 in the middle layers.
+The bias route thus dominates in the three smallest models but not in the two largest.
 Meanwhile the input mean concentrates in a handful of residual dimensions (Fig.~\ref{fig:mechanism}b, d), the massive activations of \cite{sun2024massive}.
 The offset therefore has two sources of different character.
 In models without a key bias it is all input mean: SmolLM2-135M has $\rho_K\approx0.6$ with 97\% of $\|\mathbb{E}[\tilde x]\|^2$ in 16 residual dimensions.

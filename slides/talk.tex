@@ -136,7 +136,7 @@
 \begin{frame}{Where it comes from: a bias the softmax cancels}
   \centering\includegraphics[height=0.56\textheight]{mechanism.pdf}
   \begin{itemize}\small
-    \item Key mean $=W_K\,\mathbb{E}[x]+b_K$: input mean early, learned bias late (95\% in Pythia-70M).
+    \item Key mean $=W_K\,\mathbb{E}[x]+b_K$: input mean early, learned bias late in small models (95\% in 70M; 14\% in 2.8B).
     \item 99.7\% of the bias energy is in the channels RoPE leaves unrotated: no effect, zero exact gradient, yet Adam moves it 30--40\% of its maximum.
     \item Zeroing it: exact, no data, naive 4-bit damage $1.8$--$3.2\times$ lower.
   \end{itemize}
