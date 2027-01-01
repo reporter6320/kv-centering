@@ -31,6 +31,12 @@ per-token quantizer spends its whole range on it.
 - In OLMo-1B and OLMo-2-1B (public checkpoints up to 3–4T tokens), ρ_K instead levels off at 0.37–0.43 and
   4-bit per-token keys stay within 1.4% of fp16 throughout: a large offset is not universal. 2-bit damage
   still grows late in training with ρ_K flat.
+- **Where the offset comes from.** Before RoPE the key mean is W_K·E[x] + b_K. Early in Pythia training it is all
+  input mean (concentrated in a few massive residual dimensions); later a learned key bias takes over (95% of the
+  mean in Pythia-70M, 64% in 410M). That bias sits almost entirely (99.7–99.9% of its energy) in the 75% of channels
+  RoPE does not rotate, where the softmax cancels it and its exact gradient is zero; Adam still moves it by 28–42% of
+  the largest distance it can move any coordinate. Zeroing the non-rotary key bias leaves the model unchanged and cuts
+  naive 4-bit per-token damage 1.8–3.2× on Pythia-70M/160M/410M with no data (`src/zero_bias.py`).
 - Centering recovers about ½·log₂(1/(1−ρ_K)) bits (PRO-KV's 1/(1−ρ) error reduction in bit units); measured on 168 layers, r = 0.88.
 - Subtracting a calibrated key mean is exact and free. On high-offset Pythia models, smoothing and
   Hadamard rotation *hurt* uncentered keys; after centering they help. With center + smooth + rotate,
@@ -89,6 +95,9 @@ cd ../paper && latexmk -pdf main.tex
 |---|---|
 | `src/kvq.py` | Simulated KV-cache quantization hook (per-token / per-channel), centering, smoothing, rotation, statistics |
 | `src/sweep.py` | Experiment driver: scale sweep (A), training dynamics (B), other families (C), OLMo checkpoints (O1, O2) |
+| `src/mechanism.py` | Key-mean decomposition (bias vs input mean), massive dimensions, sink alignment |
+| `src/bias_location.py`, `src/grad_sign.py`, `src/bias_drift.py` | Where the key bias sits (rotary or not), its gradient direction, a toy drift run |
+| `src/zero_bias.py` | Zero the non-rotary key bias and re-run the quantization configs |
 | `src/bits.py` | Test of the ½·log₂(1/(1−ρ)) model |
 | `src/roofline.py` | Decode roofline model |
 | `src/analyze.py`, `src/teaser.py` | Figures, LaTeX tables and macros |
