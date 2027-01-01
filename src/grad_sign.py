@@ -53,7 +53,7 @@ def main(a="step33000", b="step66000"):
     rot_a, non_a = bias_vec(a)
     rot_b, non_b = bias_vec(b)
     d_rot, d_non = rot_b - rot_a, non_b - non_a
-    for dtype in (torch.float32, torch.bfloat16, torch.float16):
+    for dtype in (torch.float32, torch.bfloat16):  # fp16 backward is impractically slow on CPU
         m = AutoModelForCausalLM.from_pretrained(NAME, revision=a, torch_dtype=dtype,
                                                  attn_implementation="eager")
         m.train(False)
